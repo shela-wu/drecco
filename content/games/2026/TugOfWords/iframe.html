@@ -11,7 +11,9 @@
 
     <!-- ===== Menu ===== -->
     <section id="menu" class="screen">
-      <h1 class="logo">Tug of Words</h1>
+      <h1 class="logo" aria-label="Tug of Words">
+        <span class="logo-row" aria-hidden="true"><span class="lg lg-red"><span class="lt">T</span><span class="lt">U</span><span class="lt">G</span></span><span class="lg-of">of</span><span class="lg lg-blue" id="logo-words"><span class="lt">W</span><span class="lt">O</span><span class="lt">R</span><span class="lt">D</span><span class="lt">S</span></span></span>
+      </h1>
       <p class="tagline">One shared word. Change one letter at a time. Two ways to play.</p>
 
       <div class="names">
@@ -72,7 +74,7 @@
     <!-- ===== Game ===== -->
     <section id="game" class="screen hidden">
       <header class="topbar">
-        <div class="brand">Tug of Words <span id="mode-badge" class="badge"></span></div>
+        <div class="brand"><span class="logo logo-small" aria-label="Tug of Words"><span class="logo-row" aria-hidden="true"><span class="lg lg-red"><span class="lt">T</span><span class="lt">U</span><span class="lt">G</span></span><span class="lg-of">of</span><span class="lg lg-blue"><span class="lt">W</span><span class="lt">O</span><span class="lt">R</span><span class="lt">D</span><span class="lt">S</span></span></span></span> <span id="mode-badge" class="badge"></span></div>
         <div id="progress" class="progress"></div>
         <button id="btn-menu" class="ghost" type="button">Exit</button>
       </header>

@@ -880,6 +880,35 @@
     if (bot) setFieldError('blue', '');
   }
 
+  // ---------------------------------------------------------------- title animation
+  // On the menu, WORDS in the title changes one letter at a time, like a move:
+  // WORDS -> WORMS -> WARMS -> WARDS -> WORDS. The changed tile flips and turns yellow.
+  var LOGO_LADDER = ['words', 'worms', 'warms', 'wards'];
+  var logoStep = 0, logoTimer = null;
+
+  function logoTick() {
+    var box = document.getElementById('logo-words');
+    var menuOn = !document.getElementById('menu').classList.contains('hidden');
+    if (!box || !menuOn) { logoTimer = setTimeout(logoTick, 1000); return; }
+    var from = LOGO_LADDER[logoStep], to = LOGO_LADDER[(logoStep + 1) % LOGO_LADDER.length];
+    logoStep = (logoStep + 1) % LOGO_LADDER.length;
+    var tilesEl = box.querySelectorAll('.lt');
+    Array.prototype.forEach.call(tilesEl, function (t) { t.classList.remove('changed'); });
+    for (var i = 0; i < to.length; i++) {
+      if (from[i] === to[i]) continue;
+      var t = tilesEl[i];
+      t.classList.remove('flip'); void t.offsetWidth; t.classList.add('flip');
+      (function (t, ch) { setTimeout(function () { t.textContent = ch.toUpperCase(); t.classList.add('changed'); }, 300); })(t, to[i]);
+    }
+    // Rest longest on WORDS so the title reads as the game's name most of the time.
+    logoTimer = setTimeout(logoTick, to === 'words' ? 5000 : 2200);
+  }
+
+  function startLogoAnimation() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!logoTimer) logoTimer = setTimeout(logoTick, 4000);
+  }
+
   // ---------------------------------------------------------------- layout + wiring
 
   function fit() {
@@ -903,6 +932,7 @@
       el.addEventListener('change', syncOpponentUI);
     });
     syncOpponentUI();
+    startLogoAnimation();
     document.getElementById('btn-menu').addEventListener('click', showMenu);
     document.getElementById('pass-btn').addEventListener('click', function () { passTurn(); });
     document.getElementById('hint-btn').addEventListener('click', showHints);
