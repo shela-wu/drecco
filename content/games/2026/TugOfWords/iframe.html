@@ -12,7 +12,7 @@
     <!-- ===== Menu ===== -->
     <section id="menu" class="screen">
       <h1 class="logo">Tug of Words</h1>
-      <p class="tagline">One shared word. Change one letter at a time. Three ways to play.</p>
+      <p class="tagline">One shared word. Change one letter at a time. Two ways to play.</p>
 
       <div class="names">
         <label class="name red">Red player <input id="name-red" maxlength="14" placeholder="Red"></label>
@@ -40,7 +40,8 @@
             in the word. Most points after 10 moves each wins.</span>
           <span class="mode-go">Play Letter Grab</span>
         </button>
-        <button class="mode-card" id="pick-advanced" type="button">
+        <!-- Word Tug is retired from the menu (kept in the code for history). Remove "hidden" to bring it back. -->
+        <button class="mode-card" id="pick-advanced" type="button" hidden>
           <span class="mode-title tug-text">Word Tug</span>
           <span class="mode-sub">Turn the word into yours</span>
           <span class="mode-rules">Turn the word into your target word. After 10 moves each, whoever is fewer

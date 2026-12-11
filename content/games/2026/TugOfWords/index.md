@@ -37,6 +37,8 @@ Two players share **one word** and take turns changing it, one letter at a time.
 - Otherwise, **most points after 10 moves each wins**. If points are tied, whoever has more of their
   letters in the final word wins. Still tied: a draw.
 
+<!-- Word Tug is retired from the menu but still in the code; its rules are kept here for history.
+
 ## Word Tug: turn the word into yours
 
 - Turn the shared word **into your target word**. Make it your target and you **win right away**.
@@ -45,6 +47,8 @@ Two players share **one word** and take turns changing it, one letter at a time.
 - Tied? Whoever has the **shorter chain of real, unused words** left to their target wins.
 - A **match is two games** from the same start, with seats swapped. The **lowest total letters away**
   across both games wins the match.
+
+-->
 
 ## Tips
 
