@@ -254,6 +254,7 @@
     S.over = false;
     S.lastDesc = null;
     S.lastNote = '';
+    S.hint = null;            // hint words shown this turn (see nextHints)
     hideOverlay();
     showScreen('game');
     setMessage('', '');
@@ -307,6 +308,7 @@
       note += fresh.length ? '  \u00b7  collected ' + fresh.join(', ').toUpperCase() : '  \u00b7  nothing new';
     }
     S.lastNote = note;
+    S.hint = null;            // hint words shown this turn (see nextHints)
     if (S.mode === 'race' && raceCheck(p)) return;
     if (S.mode === 'simple' && got.length === S.targets[p].length) return finish({ instant: p });
     if (S.mode === 'advanced') {
@@ -353,6 +355,7 @@
     S.turn++;
     S.lastDesc = null;
     S.lastNote = name(p) + ' passed' + (S.mode === 'simple' ? '  \u00b7  +0' : '');
+    S.hint = null;            // hint words shown this turn (see nextHints)
     setMessage('', '');
     if (S.mode === 'race' && raceCheck(p)) return true;
     if (S.turn >= TOTAL_MOVES) { finish({}); return true; }
@@ -644,6 +647,7 @@
     input.disabled = S.over || isBotTurn();
     document.getElementById('move-btn').disabled = S.over || isBotTurn();
     document.getElementById('pass-btn').disabled = S.over || isBotTurn();
+    renderHints();
   }
 
   function renderPanel(p, active) {
@@ -707,6 +711,71 @@
   }
 
   function hideOverlay() { document.getElementById('overlay').classList.add('hidden'); }
+
+  // ---------------------------------------------------------------- hints
+  // Hint shows 3 random legal, unused words. Each further click on the same turn
+  // shows 3 different ones (cycling through every legal word before repeating).
+  var HINT_COUNT = 3;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function nextHints() {
+    if (!S || S.over || isBotTurn()) return [];
+    var legal = neighbors(S.cur).filter(function (w) { return !S.used.has(w); });
+    if (S.hint === undefined || S.hint === null || S.hint.turn !== S.turn) {
+      S.hint = { turn: S.turn, pool: shuffle(legal.slice()), pos: 0, shown: [], clicks: 0 };
+    }
+    var h = S.hint;
+    h.clicks++;
+    if (h.pool.length <= HINT_COUNT) { h.shown = h.pool.slice(); return h.shown; }
+    var pick = [];
+    while (pick.length < HINT_COUNT) {
+      if (h.pos >= h.pool.length) {
+        // Every word has been shown once: reshuffle, keeping the words just shown out of the next set.
+        var prev = h.shown.concat(pick);
+        h.pool = shuffle(h.pool.filter(function (w) { return prev.indexOf(w) < 0; })).concat(prev);
+        h.pos = 0;
+      }
+      var w = h.pool[h.pos++];
+      if (pick.indexOf(w) < 0) pick.push(w);
+    }
+    h.shown = pick;
+    return pick;
+  }
+
+  function renderHints() {
+    var btnEl = document.getElementById('hint-btn');
+    var box = document.getElementById('hint-words');
+    var h = S && S.hint && S.hint.turn === S.turn && !S.over && !isBotTurn() ? S.hint : null;
+    btnEl.disabled = !S || S.over || isBotTurn();
+    if (!h) {
+      btnEl.textContent = 'Hint';
+      btnEl.title = 'Show 3 random words you could play (not always good moves)';
+      box.innerHTML = '';
+      document.getElementById('hint-caution').textContent = '';
+      return;
+    }
+    var many = h.pool.length > HINT_COUNT;
+    btnEl.textContent = many ? '\u21bb 3 new words' : 'Hint';
+    btnEl.title = many ? 'Click again for 3 different words' : 'These are all the words you can play';
+    box.innerHTML = h.shown.length
+      ? ''+ h.shown.map(function (w) {
+          return '<button type="button" class="hint-word" data-w="' + esc(w) + '">' + esc(w.toUpperCase()) + '</button>';
+        }).join('')
+      : 'No words can be played. You have to pass.';
+    var gain = S.mode === 'race' ? 'collect any of your letters' : S.mode === 'simple' ? 'score you any points' : 'bring you closer to your target';
+    document.getElementById('hint-caution').textContent = !h.shown.length ? ''
+      : (many ? 'These are random words you can play' : 'That\u2019s every word you can play') + ', not suggestions: they might not ' + gain + '.';
+  }
+
+  function showHints() {
+    if (!S || S.over || isBotTurn()) return;
+    nextHints();
+    renderHints();
+  }
 
   function setMessage(text, kind) {
     var m = document.getElementById('message');
@@ -775,6 +844,13 @@
     syncOpponentUI();
     document.getElementById('btn-menu').addEventListener('click', showMenu);
     document.getElementById('pass-btn').addEventListener('click', function () { passTurn(); });
+    document.getElementById('hint-btn').addEventListener('click', showHints);
+    document.getElementById('hint-words').addEventListener('click', function (e) {
+      var w = e.target && e.target.getAttribute && e.target.getAttribute('data-w');
+      if (!w) return;
+      var input = document.getElementById('move-input');
+      input.value = w.toUpperCase(); input.focus();
+    });
     document.getElementById('move-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var input = document.getElementById('move-input');
@@ -789,6 +865,7 @@
     letterCount: letterCount, validate: function (w) { return validate(w); },
     submitWord: submitWord, passTurn: passTurn, newMatch: newMatch, state: function () { return S; },
     chooseBotMove: function (p, level) { return chooseBotMove(p, level); },
+    showHints: showHints,
     startWith: function (mode, start, targets, names, bot) {
       S = { mode: mode, names: names || ['Red', 'Blue'], start: start, targets: targets, gameIndex: 0, results: [], bot: bot || null };
       startGame(0);
