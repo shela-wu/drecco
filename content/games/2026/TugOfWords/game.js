@@ -722,11 +722,28 @@
     return a;
   }
 
+  // Hint words come from tiers (common.js): everyday words first. Less common real words, then
+  // anything else, are used only when there aren't 3 everyday words. Blocked words are never shown.
+  var HINT_COMMON = new Set((window.TOW_COMMON || '').split(' '));
+  var HINT_KNOWN = new Set((window.TOW_KNOWN || '').split(' '));
+  var HINT_BLOCKED = new Set((window.TOW_BLOCKED || '').split(' '));
+
+  function hintPool(legal) {
+    var common = shuffle(legal.filter(function (w) { return HINT_COMMON.has(w); }));
+    if (common.length >= HINT_COUNT) return common;
+    var known = shuffle(legal.filter(function (w) { return HINT_KNOWN.has(w); }));
+    var rest = shuffle(legal.filter(function (w) {
+      return !HINT_COMMON.has(w) && !HINT_KNOWN.has(w) && !HINT_BLOCKED.has(w);
+    }));
+    return common.concat(known, rest);
+  }
+
   function nextHints() {
     if (!S || S.over || isBotTurn()) return [];
     var legal = neighbors(S.cur).filter(function (w) { return !S.used.has(w); });
     if (S.hint === undefined || S.hint === null || S.hint.turn !== S.turn) {
-      S.hint = { turn: S.turn, pool: shuffle(legal.slice()), pos: 0, shown: [], clicks: 0 };
+      var pool = hintPool(legal);
+      S.hint = { turn: S.turn, pool: pool, pos: 0, shown: [], clicks: 0, complete: pool.length === legal.length };
     }
     var h = S.hint;
     h.clicks++;
@@ -734,9 +751,10 @@
     var pick = [];
     while (pick.length < HINT_COUNT) {
       if (h.pos >= h.pool.length) {
-        // Every word has been shown once: reshuffle, keeping the words just shown out of the next set.
+        // Every hint word has been shown once: start over in a new order, keeping the words
+        // just shown out of the next set.
         var prev = h.shown.concat(pick);
-        h.pool = shuffle(h.pool.filter(function (w) { return prev.indexOf(w) < 0; })).concat(prev);
+        h.pool = hintPool(h.pool).filter(function (w) { return prev.indexOf(w) < 0; }).concat(prev);
         h.pos = 0;
       }
       var w = h.pool[h.pos++];
@@ -745,6 +763,7 @@
     h.shown = pick;
     return pick;
   }
+
 
   // Color each letter of a hint word: red if it is in Red's target, blue if in Blue's, purple if in both.
   // (Letter modes only, like the tinting of the shared word.)
@@ -772,15 +791,15 @@
     }
     var many = h.pool.length > HINT_COUNT;
     btnEl.textContent = many ? '\u21bb 3 new words' : 'Hint';
-    btnEl.title = many ? 'Click again for 3 different words' : 'These are all the words you can play';
+    btnEl.title = many ? 'Click again for 3 different words' : h.complete ? 'These are all the words you can play' : 'These are the only hint words this turn';
     box.innerHTML = h.shown.length
       ? ''+ h.shown.map(function (w) {
           return '<button type="button" class="hint-word" data-w="' + esc(w) + '">' + hintLetters(w) + '</button>';
         }).join('')
-      : 'No words can be played. You have to pass.';
+      : h.complete ? 'No words can be played. You have to pass.' : 'No hints for this word, but you can still try your own word or pass.';
     var gain = S.mode === 'race' ? 'collect any of your letters' : S.mode === 'simple' ? 'score you any points' : 'bring you closer to your target';
     document.getElementById('hint-caution').textContent = !h.shown.length ? ''
-      : (many ? 'These are random words you can play' : 'That\u2019s every word you can play') + ', not suggestions: they might not ' + gain + '.';
+      : (!many && h.complete ? 'That\u2019s every word you can play' : 'These are random words you can play') + ', not suggestions: they might not ' + gain + '.';
   }
 
   function showHints() {

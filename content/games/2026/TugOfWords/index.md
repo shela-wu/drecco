@@ -64,8 +64,8 @@ Two players share **one word** and take turns changing it, one letter at a time.
 Type your word and press **Enter** (or click **Play**). Two players can share one screen, or Blue can be
 the **computer**: **Easy** goes for its own letters, **Hard** also looks one move ahead and blocks you.
 
-Stuck? Click **Hint** to see 3 words you could play (never one that's been used). They are picked
-**at random**, so they won't necessarily score points or collect your letters. Click it again
+Stuck? Click **Hint** to see 3 words you could play (never one that's been used). They are everyday
+words picked **at random**, so they won't necessarily score points or collect your letters. Click it again
 (it now says **3 new words**) for 3 different ones. Click a hint word to put it in the box.
 
 Word list: SCOWL English (see `CREDITS.txt`).
