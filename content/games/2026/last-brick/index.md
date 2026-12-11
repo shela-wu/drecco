@@ -30,7 +30,7 @@ The building list shows these statuses on the affected rows.
 
 ### Bonus cards
 
-The table shares one copy of each card, and each player can use only one card per game. Select a card before building.
+Each player gets one **Double Load** and one **Split Build** at the start of every round. Pick a card before building. After using it, you can use the other card for a separate build with your remaining turn limit, or choose **End turn**. Your turn ends automatically when the second card has no legal build.
 
 - **Double Load.** Place up to two bricks at one site for each brick spent from your supply. Choose 5 to place up to 10.
 - **Split Build.** Choose bricks and queue a site, then choose bricks and a different site. Both placements resolve together and share your turn limit. Use **Undo** to clear the first site before submitting.
