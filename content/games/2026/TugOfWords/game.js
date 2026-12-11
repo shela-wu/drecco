@@ -839,18 +839,45 @@
   }
 
   function readNames() {
-    var r = document.getElementById('name-red').value.trim() || 'Red';
+    var r = document.getElementById('name-red').value.trim();
     var bot = readOpponent();
     var b = bot ? 'Computer (' + (bot.level === 'easy' ? 'Easy' : 'Hard') + ')'
-                : document.getElementById('name-blue').value.trim() || 'Blue';
+                : document.getElementById('name-blue').value.trim();
     return [r, b];
+  }
+
+  // Names are required (no Red/Blue defaults), so players choose names and the opponent on purpose.
+  function setFieldError(which, text) {
+    document.getElementById('err-' + which).textContent = text || '';
+    document.getElementById('name-' + which).classList.toggle('invalid', !!text);
+  }
+
+  function checkNames() {
+    var names = readNames(), bot = readOpponent();
+    setFieldError('red', ''); setFieldError('blue', '');
+    var bad = null;
+    if (!names[0]) { setFieldError('red', 'Enter a name for Red.'); bad = 'red'; }
+    if (!bot && !names[1]) {
+      setFieldError('blue', 'Enter a name, or choose a computer.'); bad = bad || 'blue';
+    }
+    if (!bad && !bot && names[0].toLowerCase() === names[1].toLowerCase()) {
+      setFieldError('blue', 'Pick a different name from Red.'); bad = 'blue';
+    }
+    if (bad) { document.getElementById('name-' + bad).focus(); return null; }
+    return names;
+  }
+
+  function startFromMenu(mode) {
+    var names = checkNames();
+    if (names) newMatch(mode, names, readOpponent());
   }
 
   function syncOpponentUI() {
     var bot = readOpponent();
     var blue = document.getElementById('name-blue');
     blue.disabled = !!bot;
-    blue.placeholder = bot ? 'Computer' : 'Blue';
+    blue.placeholder = bot ? 'Computer' : 'Enter a name';
+    if (bot) setFieldError('blue', '');
   }
 
   // ---------------------------------------------------------------- layout + wiring
@@ -866,9 +893,12 @@
   function init() {
     window.addEventListener('resize', fit);
     fit();
-    document.getElementById('pick-race').addEventListener('click', function () { newMatch('race', readNames(), readOpponent()); });
-    document.getElementById('pick-simple').addEventListener('click', function () { newMatch('simple', readNames(), readOpponent()); });
-    document.getElementById('pick-advanced').addEventListener('click', function () { newMatch('advanced', readNames(), readOpponent()); });
+    document.getElementById('pick-race').addEventListener('click', function () { startFromMenu('race'); });
+    document.getElementById('pick-simple').addEventListener('click', function () { startFromMenu('simple'); });
+    document.getElementById('pick-advanced').addEventListener('click', function () { startFromMenu('advanced'); });
+    ['red', 'blue'].forEach(function (w) {
+      document.getElementById('name-' + w).addEventListener('input', function () { setFieldError(w, ''); });
+    });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="opponent"]'), function (el) {
       el.addEventListener('change', syncOpponentUI);
     });

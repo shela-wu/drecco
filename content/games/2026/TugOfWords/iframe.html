@@ -15,8 +15,10 @@
       <p class="tagline">One shared word. Change one letter at a time. Two ways to play.</p>
 
       <div class="names">
-        <label class="name red">Red player <input id="name-red" maxlength="14" placeholder="Red"></label>
-        <label class="name blue">Blue player <input id="name-blue" maxlength="14" placeholder="Blue"></label>
+        <label class="name red">Red player <input id="name-red" maxlength="14" placeholder="Enter a name" required>
+          <span class="field-err" id="err-red"></span></label>
+        <label class="name blue">Blue player <input id="name-blue" maxlength="14" placeholder="Enter a name" required>
+          <span class="field-err" id="err-blue"></span></label>
         <fieldset class="opponent">
           <legend>Blue is</legend>
           <label><input type="radio" name="opponent" value="human" checked> A person</label>

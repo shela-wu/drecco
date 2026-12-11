@@ -48,7 +48,7 @@ button { font-family: inherit; cursor: pointer; }
 .logo { font-family: Arial, sans-serif; font-size: 72px; margin: 0; letter-spacing: 1px; }
 .tagline { font-size: 24px; color: #c9c9d6; margin: 6px 0 24px; }
 
-.names { display: flex; gap: 30px; margin-bottom: 22px; }
+.names { display: flex; gap: 30px; margin-bottom: 8px; }
 .name { font-size: 20px; font-weight: bold; display: flex; flex-direction: column; gap: 8px; }
 .name.red { color: #f08c8c; }
 .name.blue { color: #8fb0f0; }
@@ -57,6 +57,8 @@ button { font-family: inherit; cursor: pointer; }
   border: 2px solid #4a4a66; background: #2e2e4a; color: var(--white); font-family: inherit;
 }
 .name input:focus { outline: none; border-color: var(--yellow); }
+.name input.invalid { border-color: #f08c8c; }
+.field-err { font-size: 17px; font-weight: normal; color: #f08c8c; min-height: 22px; }
 
 .modes { display: flex; gap: 24px; }
 .mode-card {

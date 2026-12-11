@@ -61,7 +61,8 @@ Two players share **one word** and take turns changing it, one letter at a time.
 
 ## Controls
 
-Type your word and press **Enter** (or click **Play**). Two players can share one screen, or Blue can be
+Before picking a game, enter **both players' names**, or enter Red's name and choose a **computer** for
+Blue. Type your word and press **Enter** (or click **Play**). Two players can share one screen, or Blue can be
 the **computer**: **Easy** goes for its own letters, **Hard** also looks one move ahead and blocks you.
 
 Stuck? Click **Hint** to see 3 words you could play (never one that's been used). They are everyday
