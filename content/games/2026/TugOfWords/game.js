@@ -254,6 +254,7 @@
     S.over = false;
     S.lastDesc = null;
     S.lastNote = '';
+    S.hint = null;            // hint words shown this turn (see nextHints)
     hideOverlay();
     showScreen('game');
     setMessage('', '');
@@ -307,6 +308,7 @@
       note += fresh.length ? '  \u00b7  collected ' + fresh.join(', ').toUpperCase() : '  \u00b7  nothing new';
     }
     S.lastNote = note;
+    S.hint = null;            // hint words shown this turn (see nextHints)
     if (S.mode === 'race' && raceCheck(p)) return;
     if (S.mode === 'simple' && got.length === S.targets[p].length) return finish({ instant: p });
     if (S.mode === 'advanced') {
@@ -353,6 +355,7 @@
     S.turn++;
     S.lastDesc = null;
     S.lastNote = name(p) + ' passed' + (S.mode === 'simple' ? '  \u00b7  +0' : '');
+    S.hint = null;            // hint words shown this turn (see nextHints)
     setMessage('', '');
     if (S.mode === 'race' && raceCheck(p)) return true;
     if (S.turn >= TOTAL_MOVES) { finish({}); return true; }
@@ -423,7 +426,7 @@
         '<div class="note">Final word: <b>' + S.cur.toUpperCase() + '</b></div>',
         '<div class="log-title">Every move</div><div class="log">' + moveLogHtml(S.history, S.targets, 'race') + '</div>'),
       [btn('Play again (new words)', function () { newMatch('race', S.names, S.bot); }),
-       btn('Menu', showMenu, true)]);
+       btn('Exit', showMenu, true)]);
   }
 
   function finishSimple(opts) {
@@ -454,7 +457,7 @@
         '<div class="note">Final word: <b>' + S.cur.toUpperCase() + '</b></div>',
         '<div class="log-title">Every move</div><div class="log">' + moveLogHtml(S.history, S.targets, 'simple') + '</div>'),
       [btn('Play again (new words)', function () { newMatch('simple', S.names, S.bot); }),
-       btn('Menu', showMenu, true)]);
+       btn('Exit', showMenu, true)]);
   }
 
   function finishAdvanced(opts) {
@@ -524,7 +527,7 @@
         '<div class="note">Lower is better. "More than 10" moves left counts as 11.</div>',
         logs),
       [btn('New match (new words)', function () { newMatch('advanced', S.names, S.bot); }),
-       btn('Menu', showMenu, true)]);
+       btn('Exit', showMenu, true)]);
   }
 
   /** Start word, both targets, and who moved first. */
@@ -644,6 +647,7 @@
     input.disabled = S.over || isBotTurn();
     document.getElementById('move-btn').disabled = S.over || isBotTurn();
     document.getElementById('pass-btn').disabled = S.over || isBotTurn();
+    renderHints();
   }
 
   function renderPanel(p, active) {
@@ -708,6 +712,102 @@
 
   function hideOverlay() { document.getElementById('overlay').classList.add('hidden'); }
 
+  // ---------------------------------------------------------------- hints
+  // Hint shows 3 random legal, unused words. Each further click on the same turn
+  // shows 3 different ones (cycling through every legal word before repeating).
+  var HINT_COUNT = 3;
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  // Hint words come from tiers (common.js): everyday words first. Less common real words, then
+  // anything else, are used only when there aren't 3 everyday words. Blocked words are never shown.
+  var HINT_COMMON = new Set((window.TOW_COMMON || '').split(' '));
+  var HINT_KNOWN = new Set((window.TOW_KNOWN || '').split(' '));
+  var HINT_BLOCKED = new Set((window.TOW_BLOCKED || '').split(' '));
+
+  function hintPool(legal) {
+    var common = shuffle(legal.filter(function (w) { return HINT_COMMON.has(w); }));
+    if (common.length >= HINT_COUNT) return common;
+    var known = shuffle(legal.filter(function (w) { return HINT_KNOWN.has(w); }));
+    var rest = shuffle(legal.filter(function (w) {
+      return !HINT_COMMON.has(w) && !HINT_KNOWN.has(w) && !HINT_BLOCKED.has(w);
+    }));
+    return common.concat(known, rest);
+  }
+
+  function nextHints() {
+    if (!S || S.over || isBotTurn()) return [];
+    var legal = neighbors(S.cur).filter(function (w) { return !S.used.has(w); });
+    if (S.hint === undefined || S.hint === null || S.hint.turn !== S.turn) {
+      var pool = hintPool(legal);
+      S.hint = { turn: S.turn, pool: pool, pos: 0, shown: [], clicks: 0, complete: pool.length === legal.length };
+    }
+    var h = S.hint;
+    h.clicks++;
+    if (h.pool.length <= HINT_COUNT) { h.shown = h.pool.slice(); return h.shown; }
+    var pick = [];
+    while (pick.length < HINT_COUNT) {
+      if (h.pos >= h.pool.length) {
+        // Every hint word has been shown once: start over in a new order, keeping the words
+        // just shown out of the next set.
+        var prev = h.shown.concat(pick);
+        h.pool = hintPool(h.pool).filter(function (w) { return prev.indexOf(w) < 0; }).concat(prev);
+        h.pos = 0;
+      }
+      var w = h.pool[h.pos++];
+      if (pick.indexOf(w) < 0) pick.push(w);
+    }
+    h.shown = pick;
+    return pick;
+  }
+
+
+  // Color each letter of a hint word: red if it is in Red's target, blue if in Blue's, purple if in both.
+  // (Letter modes only, like the tinting of the shared word.)
+  function hintLetters(w) {
+    return w.split('').map(function (ch) {
+      var up = esc(ch.toUpperCase());
+      if (!isLetterMode()) return up;
+      var r = S.targets[0].indexOf(ch) >= 0, b = S.targets[1].indexOf(ch) >= 0;
+      var cls = r && b ? 'hl-both' : r ? 'hl-red' : b ? 'hl-blue' : '';
+      return cls ? '<span class="' + cls + '">' + up + '</span>' : up;
+    }).join('');
+  }
+
+  function renderHints() {
+    var btnEl = document.getElementById('hint-btn');
+    var box = document.getElementById('hint-words');
+    var h = S && S.hint && S.hint.turn === S.turn && !S.over && !isBotTurn() ? S.hint : null;
+    btnEl.disabled = !S || S.over || isBotTurn();
+    if (!h) {
+      btnEl.textContent = 'Hint';
+      btnEl.title = 'Show 3 random words you could play (not always good moves)';
+      box.innerHTML = '';
+      document.getElementById('hint-caution').textContent = '';
+      return;
+    }
+    var many = h.pool.length > HINT_COUNT;
+    btnEl.textContent = many ? '\u21bb 3 new words' : 'Hint';
+    btnEl.title = many ? 'Click again for 3 different words' : h.complete ? 'These are all the words you can play' : 'These are the only hint words this turn';
+    box.innerHTML = h.shown.length
+      ? ''+ h.shown.map(function (w) {
+          return '<button type="button" class="hint-word" data-w="' + esc(w) + '">' + hintLetters(w) + '</button>';
+        }).join('')
+      : h.complete ? 'No words can be played. You have to pass.' : 'No hints for this word, but you can still try your own word or pass.';
+    var gain = S.mode === 'race' ? 'collect any of your letters' : S.mode === 'simple' ? 'score you any points' : 'bring you closer to your target';
+    document.getElementById('hint-caution').textContent = !h.shown.length ? ''
+      : (!many && h.complete ? 'That\u2019s every word you can play' : 'These are random words you can play') + ', not suggestions: they might not ' + gain + '.';
+  }
+
+  function showHints() {
+    if (!S || S.over || isBotTurn()) return;
+    nextHints();
+    renderHints();
+  }
+
   function setMessage(text, kind) {
     var m = document.getElementById('message');
     m.textContent = text;
@@ -739,18 +839,74 @@
   }
 
   function readNames() {
-    var r = document.getElementById('name-red').value.trim() || 'Red';
+    var r = document.getElementById('name-red').value.trim();
     var bot = readOpponent();
     var b = bot ? 'Computer (' + (bot.level === 'easy' ? 'Easy' : 'Hard') + ')'
-                : document.getElementById('name-blue').value.trim() || 'Blue';
+                : document.getElementById('name-blue').value.trim();
     return [r, b];
+  }
+
+  // Names are required (no Red/Blue defaults), so players choose names and the opponent on purpose.
+  function setFieldError(which, text) {
+    document.getElementById('err-' + which).textContent = text || '';
+    document.getElementById('name-' + which).classList.toggle('invalid', !!text);
+  }
+
+  function checkNames() {
+    var names = readNames(), bot = readOpponent();
+    setFieldError('red', ''); setFieldError('blue', '');
+    var bad = null;
+    if (!names[0]) { setFieldError('red', 'Enter a name for Red.'); bad = 'red'; }
+    if (!bot && !names[1]) {
+      setFieldError('blue', 'Enter a name, or choose a computer.'); bad = bad || 'blue';
+    }
+    if (!bad && !bot && names[0].toLowerCase() === names[1].toLowerCase()) {
+      setFieldError('blue', 'Pick a different name from Red.'); bad = 'blue';
+    }
+    if (bad) { document.getElementById('name-' + bad).focus(); return null; }
+    return names;
+  }
+
+  function startFromMenu(mode) {
+    var names = checkNames();
+    if (names) newMatch(mode, names, readOpponent());
   }
 
   function syncOpponentUI() {
     var bot = readOpponent();
     var blue = document.getElementById('name-blue');
     blue.disabled = !!bot;
-    blue.placeholder = bot ? 'Computer' : 'Blue';
+    blue.placeholder = bot ? 'Computer' : 'Enter a name';
+    if (bot) setFieldError('blue', '');
+  }
+
+  // ---------------------------------------------------------------- title animation
+  // On the menu, WORDS in the title changes one letter at a time, like a move:
+  // WORDS -> WORMS -> WARMS -> WARDS -> WORDS. The changed tile flips and turns yellow.
+  var LOGO_LADDER = ['words', 'worms', 'warms', 'wards'];
+  var logoStep = 0, logoTimer = null;
+
+  function logoTick() {
+    var box = document.getElementById('logo-words');
+    var menuOn = !document.getElementById('menu').classList.contains('hidden');
+    if (!box || !menuOn) { logoTimer = setTimeout(logoTick, 1000); return; }
+    var from = LOGO_LADDER[logoStep], to = LOGO_LADDER[(logoStep + 1) % LOGO_LADDER.length];
+    logoStep = (logoStep + 1) % LOGO_LADDER.length;
+    var tilesEl = box.querySelectorAll('.lt');
+    Array.prototype.forEach.call(tilesEl, function (t) { t.classList.remove('changed'); });
+    for (var i = 0; i < to.length; i++) {
+      if (from[i] === to[i]) continue;
+      var t = tilesEl[i];
+      t.classList.remove('flip'); void t.offsetWidth; t.classList.add('flip');
+      (function (t, ch) { setTimeout(function () { t.textContent = ch.toUpperCase(); t.classList.add('changed'); }, 300); })(t, to[i]);
+    }
+    // Rest longest on WORDS so the title reads as the game's name most of the time.
+    logoTimer = setTimeout(logoTick, to === 'words' ? 5000 : 2200);
+  }
+
+  function startLogoAnimation() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!logoTimer) logoTimer = setTimeout(logoTick, 4000);
   }
 
   // ---------------------------------------------------------------- layout + wiring
@@ -766,15 +922,26 @@
   function init() {
     window.addEventListener('resize', fit);
     fit();
-    document.getElementById('pick-race').addEventListener('click', function () { newMatch('race', readNames(), readOpponent()); });
-    document.getElementById('pick-simple').addEventListener('click', function () { newMatch('simple', readNames(), readOpponent()); });
-    document.getElementById('pick-advanced').addEventListener('click', function () { newMatch('advanced', readNames(), readOpponent()); });
+    document.getElementById('pick-race').addEventListener('click', function () { startFromMenu('race'); });
+    document.getElementById('pick-simple').addEventListener('click', function () { startFromMenu('simple'); });
+    document.getElementById('pick-advanced').addEventListener('click', function () { startFromMenu('advanced'); });
+    ['red', 'blue'].forEach(function (w) {
+      document.getElementById('name-' + w).addEventListener('input', function () { setFieldError(w, ''); });
+    });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="opponent"]'), function (el) {
       el.addEventListener('change', syncOpponentUI);
     });
     syncOpponentUI();
+    startLogoAnimation();
     document.getElementById('btn-menu').addEventListener('click', showMenu);
     document.getElementById('pass-btn').addEventListener('click', function () { passTurn(); });
+    document.getElementById('hint-btn').addEventListener('click', showHints);
+    document.getElementById('hint-words').addEventListener('click', function (e) {
+      var w = e.target && e.target.getAttribute && e.target.getAttribute('data-w');
+      if (!w) return;
+      var input = document.getElementById('move-input');
+      input.value = w.toUpperCase(); input.focus();
+    });
     document.getElementById('move-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var input = document.getElementById('move-input');
@@ -789,6 +956,7 @@
     letterCount: letterCount, validate: function (w) { return validate(w); },
     submitWord: submitWord, passTurn: passTurn, newMatch: newMatch, state: function () { return S; },
     chooseBotMove: function (p, level) { return chooseBotMove(p, level); },
+    showHints: showHints,
     startWith: function (mode, start, targets, names, bot) {
       S = { mode: mode, names: names || ['Red', 'Blue'], start: start, targets: targets, gameIndex: 0, results: [], bot: bot || null };
       startGame(0);

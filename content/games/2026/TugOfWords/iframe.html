@@ -11,12 +11,16 @@
 
     <!-- ===== Menu ===== -->
     <section id="menu" class="screen">
-      <h1 class="logo">Tug of Words</h1>
-      <p class="tagline">One shared word. Change one letter at a time. Three ways to play.</p>
+      <h1 class="logo" aria-label="Tug of Words">
+        <span class="logo-row" aria-hidden="true"><span class="lg lg-red"><span class="lt">T</span><span class="lt">U</span><span class="lt">G</span></span><span class="lg-of">of</span><span class="lg lg-blue" id="logo-words"><span class="lt">W</span><span class="lt">O</span><span class="lt">R</span><span class="lt">D</span><span class="lt">S</span></span></span>
+      </h1>
+      <p class="tagline">One shared word. Change one letter at a time. Two ways to play.</p>
 
       <div class="names">
-        <label class="name red">Red player <input id="name-red" maxlength="14" placeholder="Red"></label>
-        <label class="name blue">Blue player <input id="name-blue" maxlength="14" placeholder="Blue"></label>
+        <label class="name red">Red player <input id="name-red" maxlength="14" placeholder="Enter a name" required>
+          <span class="field-err" id="err-red"></span></label>
+        <label class="name blue">Blue player <input id="name-blue" maxlength="14" placeholder="Enter a name" required>
+          <span class="field-err" id="err-blue"></span></label>
         <fieldset class="opponent">
           <legend>Blue is</legend>
           <label><input type="radio" name="opponent" value="human" checked> A person</label>
@@ -25,22 +29,39 @@
         </fieldset>
       </div>
 
+      <div class="shared-rules">
+        <div class="shared-title">Rules for both games</div>
+        <ul>
+          <li>You share one word. Each player gets their own target word.</li>
+          <li>On your turn, change, add or remove exactly one letter. The result must be a real word,
+            at most 7 letters, never used before.</li>
+          <li>10 moves each. You may pass instead (it uses one of your moves). No legal move? You pass automatically.</li>
+        </ul>
+      </div>
+
       <div class="modes">
         <button class="mode-card" id="pick-race" type="button">
-          <span class="mode-title race-text">Letter Race</span>
-          <span class="mode-sub">First to collect your letters</span>
-          <span class="mode-rules">Get each letter of your target into the word. Once a letter is in the word after
-            your move, it's yours to keep. First to collect them all wins.</span>
+          <span class="mode-head"><span class="mode-title race-text">Letter Race</span><span class="mode-tag">Easier to learn</span></span>
+          <span class="mode-sub">First to collect all your letters</span>
+          <span class="mode-rules">
+            <span class="li">A letter is collected when it's in the word after your move. It stays yours, even if it leaves the word.</span>
+            <span class="li">Collect every letter to win. If Red finishes first, Blue gets one last turn; if Blue finishes too, it's a tie.</span>
+            <span class="li">Nobody done after 10 moves each? More letters collected wins. Same number: a tie.</span>
+          </span>
           <span class="mode-go">Play Letter Race</span>
         </button>
         <button class="mode-card" id="pick-simple" type="button">
-          <span class="mode-title grab-text">Letter Grab</span>
-          <span class="mode-sub">Collect your letters</span>
-          <span class="mode-rules">After each of your moves, score 1 point for every one of your target's letters
-            in the word. Most points after 10 moves each wins.</span>
+          <span class="mode-head"><span class="mode-title grab-text">Letter Grab</span><span class="mode-tag">More strategy</span></span>
+          <span class="mode-sub">Score points for your letters every turn</span>
+          <span class="mode-rules">
+            <span class="li">After each of your moves, score 1 point for every one of your letters in the word.</span>
+            <span class="li">All your letters in the word at once? You win right away.</span>
+            <span class="li">Otherwise, most points after 10 moves each wins. Tied: more of your letters in the final word wins. Still tied: a tie.</span>
+          </span>
           <span class="mode-go">Play Letter Grab</span>
         </button>
-        <button class="mode-card" id="pick-advanced" type="button">
+        <!-- Word Tug is retired from the menu (kept in the code for history). Remove "hidden" to bring it back. -->
+        <button class="mode-card" id="pick-advanced" type="button" hidden>
           <span class="mode-title tug-text">Word Tug</span>
           <span class="mode-sub">Turn the word into yours</span>
           <span class="mode-rules">Turn the word into your target word. After 10 moves each, whoever is fewer
@@ -48,20 +69,14 @@
           <span class="mode-go">Play Word Tug</span>
         </button>
       </div>
-
-      <div class="shared-rules">
-        <b>Every move:</b> change, add or remove exactly one letter. The result must be a real word, at most
-        7 letters, and no word can be used twice. You may pass instead; a pass uses one of your 10 moves
-        and scores nothing. If you have no legal move, you pass automatically.
-      </div>
     </section>
 
     <!-- ===== Game ===== -->
     <section id="game" class="screen hidden">
       <header class="topbar">
-        <div class="brand">Tug of Words <span id="mode-badge" class="badge"></span></div>
+        <div class="brand"><span class="logo logo-small" aria-label="Tug of Words"><span class="logo-row" aria-hidden="true"><span class="lg lg-red"><span class="lt">T</span><span class="lt">U</span><span class="lt">G</span></span><span class="lg-of">of</span><span class="lg lg-blue"><span class="lt">W</span><span class="lt">O</span><span class="lt">R</span><span class="lt">D</span><span class="lt">S</span></span></span></span> <span id="mode-badge" class="badge"></span></div>
         <div id="progress" class="progress"></div>
-        <button id="btn-menu" class="ghost" type="button">Menu</button>
+        <button id="btn-menu" class="ghost" type="button">Exit</button>
       </header>
 
       <div class="board">
@@ -77,6 +92,11 @@
             <button id="move-btn" type="submit">Play</button>
             <button id="pass-btn" type="button" title="Skip your turn: uses one of your moves and scores nothing">Pass</button>
           </form>
+          <div class="hint-row">
+            <button id="hint-btn" type="button">Hint</button>
+            <div id="hint-words" class="hint-words"></div>
+          </div>
+          <div id="hint-caution" class="hint-caution"></div>
           <div id="message" class="message" role="status"></div>
         </main>
 
@@ -100,6 +120,7 @@
 
   <script src="words.js"></script>
   <script src="setups.js"></script>
+  <script src="common.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
