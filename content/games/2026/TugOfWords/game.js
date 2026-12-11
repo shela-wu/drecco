@@ -746,6 +746,18 @@
     return pick;
   }
 
+  // Color each letter of a hint word: red if it is in Red's target, blue if in Blue's, purple if in both.
+  // (Letter modes only, like the tinting of the shared word.)
+  function hintLetters(w) {
+    return w.split('').map(function (ch) {
+      var up = esc(ch.toUpperCase());
+      if (!isLetterMode()) return up;
+      var r = S.targets[0].indexOf(ch) >= 0, b = S.targets[1].indexOf(ch) >= 0;
+      var cls = r && b ? 'hl-both' : r ? 'hl-red' : b ? 'hl-blue' : '';
+      return cls ? '<span class="' + cls + '">' + up + '</span>' : up;
+    }).join('');
+  }
+
   function renderHints() {
     var btnEl = document.getElementById('hint-btn');
     var box = document.getElementById('hint-words');
@@ -763,7 +775,7 @@
     btnEl.title = many ? 'Click again for 3 different words' : 'These are all the words you can play';
     box.innerHTML = h.shown.length
       ? ''+ h.shown.map(function (w) {
-          return '<button type="button" class="hint-word" data-w="' + esc(w) + '">' + esc(w.toUpperCase()) + '</button>';
+          return '<button type="button" class="hint-word" data-w="' + esc(w) + '">' + hintLetters(w) + '</button>';
         }).join('')
       : 'No words can be played. You have to pass.';
     var gain = S.mode === 'race' ? 'collect any of your letters' : S.mode === 'simple' ? 'score you any points' : 'bring you closer to your target';

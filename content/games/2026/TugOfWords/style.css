@@ -152,6 +152,10 @@ button { font-family: inherit; cursor: pointer; }
 .hint-words { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 18px; color: var(--muted); }
 .hint-word { font-family: Arial, sans-serif; font-weight: bold; font-size: 18px; letter-spacing: 0.5px; padding: 5px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--white); color: var(--ink); }
 .hint-word:hover { border-color: var(--ink); }
+.hint-word span { pointer-events: none; }
+.hl-red { color: var(--red); }
+.hl-blue { color: var(--blue); }
+.hl-both { color: #8e44ad; }
 .hint-note { font-size: 15px; }
 .hint-caution { font-size: 16px; font-style: italic; color: var(--muted); margin-top: 6px; min-height: 20px; max-width: 600px; text-align: center; }
 .message { margin-top: 6px; font-size: 22px; min-height: 60px; text-align: center; max-width: 560px; }
