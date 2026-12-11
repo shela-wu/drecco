@@ -25,19 +25,35 @@
         </fieldset>
       </div>
 
+      <div class="shared-rules">
+        <div class="shared-title">Rules for both games</div>
+        <ul>
+          <li>You share one word. Each player gets their own target word.</li>
+          <li>On your turn, change, add or remove exactly one letter. The result must be a real word,
+            at most 7 letters, never used before.</li>
+          <li>10 moves each. You may pass instead (it uses one of your moves). No legal move? You pass automatically.</li>
+        </ul>
+      </div>
+
       <div class="modes">
         <button class="mode-card" id="pick-race" type="button">
-          <span class="mode-title race-text">Letter Race</span>
-          <span class="mode-sub">First to collect your letters</span>
-          <span class="mode-rules">Get each letter of your target into the word. Once a letter is in the word after
-            your move, it's yours to keep. First to collect them all wins.</span>
+          <span class="mode-head"><span class="mode-title race-text">Letter Race</span><span class="mode-tag">Easier to learn</span></span>
+          <span class="mode-sub">First to collect all your letters</span>
+          <span class="mode-rules">
+            <span class="li">A letter is collected when it's in the word after your move. It stays yours, even if it leaves the word.</span>
+            <span class="li">Collect every letter to win. If Red finishes first, Blue gets one last turn; if Blue finishes too, it's a tie.</span>
+            <span class="li">Nobody done after 10 moves each? More letters collected wins. Same number: a tie.</span>
+          </span>
           <span class="mode-go">Play Letter Race</span>
         </button>
         <button class="mode-card" id="pick-simple" type="button">
-          <span class="mode-title grab-text">Letter Grab</span>
-          <span class="mode-sub">Collect your letters</span>
-          <span class="mode-rules">After each of your moves, score 1 point for every one of your target's letters
-            in the word. Most points after 10 moves each wins.</span>
+          <span class="mode-head"><span class="mode-title grab-text">Letter Grab</span><span class="mode-tag">More strategy</span></span>
+          <span class="mode-sub">Score points for your letters every turn</span>
+          <span class="mode-rules">
+            <span class="li">After each of your moves, score 1 point for every one of your letters in the word.</span>
+            <span class="li">All your letters in the word at once? You win right away.</span>
+            <span class="li">Otherwise, most points after 10 moves each wins. Tied: more of your letters in the final word wins. Still tied: a tie.</span>
+          </span>
           <span class="mode-go">Play Letter Grab</span>
         </button>
         <!-- Word Tug is retired from the menu (kept in the code for history). Remove "hidden" to bring it back. -->
@@ -49,12 +65,6 @@
           <span class="mode-go">Play Word Tug</span>
         </button>
       </div>
-
-      <div class="shared-rules">
-        <b>Every move:</b> change, add or remove exactly one letter. The result must be a real word, at most
-        7 letters, and no word can be used twice. You may pass instead; a pass uses one of your 10 moves
-        and scores nothing. If you have no legal move, you pass automatically.
-      </div>
     </section>
 
     <!-- ===== Game ===== -->
@@ -62,7 +72,7 @@
       <header class="topbar">
         <div class="brand">Tug of Words <span id="mode-badge" class="badge"></span></div>
         <div id="progress" class="progress"></div>
-        <button id="btn-menu" class="ghost" type="button">Menu</button>
+        <button id="btn-menu" class="ghost" type="button">Exit</button>
       </header>
 
       <div class="board">

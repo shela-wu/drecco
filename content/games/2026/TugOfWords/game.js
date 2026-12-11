@@ -423,7 +423,7 @@
         '<div class="note">Final word: <b>' + S.cur.toUpperCase() + '</b></div>',
         '<div class="log-title">Every move</div><div class="log">' + moveLogHtml(S.history, S.targets, 'race') + '</div>'),
       [btn('Play again (new words)', function () { newMatch('race', S.names, S.bot); }),
-       btn('Menu', showMenu, true)]);
+       btn('Exit', showMenu, true)]);
   }
 
   function finishSimple(opts) {
@@ -454,7 +454,7 @@
         '<div class="note">Final word: <b>' + S.cur.toUpperCase() + '</b></div>',
         '<div class="log-title">Every move</div><div class="log">' + moveLogHtml(S.history, S.targets, 'simple') + '</div>'),
       [btn('Play again (new words)', function () { newMatch('simple', S.names, S.bot); }),
-       btn('Menu', showMenu, true)]);
+       btn('Exit', showMenu, true)]);
   }
 
   function finishAdvanced(opts) {
@@ -524,7 +524,7 @@
         '<div class="note">Lower is better. "More than 10" moves left counts as 11.</div>',
         logs),
       [btn('New match (new words)', function () { newMatch('advanced', S.names, S.bot); }),
-       btn('Menu', showMenu, true)]);
+       btn('Exit', showMenu, true)]);
   }
 
   /** Start word, both targets, and who moved first. */
