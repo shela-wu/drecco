@@ -406,6 +406,14 @@ body.s-intro .top{display:none}
  @keyframes brIn{from{opacity:0;transform:translateY(-30px)}}
  .mcard{animation:fadeUp .5s ease-out both}.mcard.mc2{animation-delay:.12s}
  .wpane.on{animation:fadeUp .35s ease-out}}
+.wizlead{margin:0 0 10px;font-size:13.5px;color:var(--mute)}.wizlead b{color:var(--star)}.wizlead span{display:block;font-size:12.5px}
+.glv{font-style:normal;font-family:var(--sans);font-weight:700;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:2px;color:var(--night)}
+.glv.lv-easy{background:var(--uni)}.glv.lv-medium{background:var(--oct)}.glv.lv-hard{background:var(--rose)}
+.grp .gtog b .glv{margin-left:2px}
+.tipbox{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--uni) 8%,transparent);border:1px solid color-mix(in srgb,var(--uni) 35%,transparent);text-align:left}
+.tipbox h4{margin:0 0 4px;font-family:var(--head);font-weight:900;color:var(--uni);font-size:16px}
+.tipbox ol{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+.tipbox .sum{font-family:var(--head);font-weight:900}
 .howhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.howhead h2{flex:1;margin:0}
 .watchbtn{min-height:40px;padding:6px 16px;font-size:15px}
 .tour{text-align:center}
@@ -562,9 +570,10 @@ body.compact .mist{display:none}
       <p class="sub" id="subline">A game of bridges, ratios and ringing strings for 1 to 4 players.</p>
       <p class="lore" id="lore"></p>
       <div class="row" style="margin-top:16px">
-        <button class="switch" id="kidSw" aria-pressed="false"><span class="knob"></span>Kid friendly</button>
+        <button class="switch" id="kidSw" aria-pressed="false" title="Just for this screen: simpler words and the full preview"><span class="knob"></span>Kid friendly</button>
         <div class="seg" role="group" aria-labelledby="segLab"><span class="seglab" id="segLab">Preview</span><button data-assist="0" title="No preview: do all the reckoning in your head">Off</button><button data-assist="1" title="Shows the two pieces your bridge would make">Split</button><button data-assist="2" title="Shows the split, the harmony and the points it would score">Split + points</button></div>
         <button id="soundBtn" class="ghostbtn" aria-pressed="true" aria-label="Sound">♪ On</button>
+        <button id="musicBtn" class="ghostbtn ingame" type="button" title="Hear every harmony on the board right now">♪ Music break</button>
         <button id="setBtn" class="ghostbtn ingame" type="button" aria-haspopup="dialog">⚙ Settings</button>
         <button id="helpBtn" class="ghostbtn">Rules</button>
       </div>
@@ -596,6 +605,7 @@ body.compact .mist{display:none}
   <!-- ================= SETUP (three steps) ================= -->
   <main id="setup" class="setup wizard hidden">
     <section class="card wiz">
+      <p class="wizlead"><b>Game setup</b> · these choices apply to <b>everyone</b> in the match. <span>Kid friendly, Preview and ♪ (top right) only change <i>this screen</i>.</span></p>
       <ol class="wizbar" id="wizBar"><li data-w="1"><span>1</span>Players</li><li data-w="2"><span>2</span>Play style</li><li data-w="3"><span>3</span>Sound &amp; harmonies</li></ol>
       <div class="wpane" data-pane="1">
         <h2>Who’s playing?</h2>
@@ -661,16 +671,16 @@ body.compact .mist{display:none}
         <div class="w3">
           <div>
             <div class="stepbox" style="--ac:var(--uni)">
-              <div class="step"><span class="stepn">A</span><h3>Pick your sound</h3></div>
+              <div class="step"><span class="stepn">A</span><h3>Pick the game’s sound</h3></div>
         <div class="sndgrid">
           <label class="fld fwide"><span>Scale &amp; instrument</span><select data-set="vibe" data-long="1" aria-label="Scale and instrument" class="palTip"></select></label>
           <label class="fld"><span>After each harmony</span><select data-set="scale" data-long="1" aria-label="After each harmony"></select></label>
-          <div class="fld"><span>Sound</span><button class="ghostbtn sndTog" type="button" aria-label="Sound on or off">♪ On</button></div>
+          <div class="fld"><span>On this screen</span><button class="ghostbtn sndTog" type="button" aria-label="Sound on or off">♪ On</button></div>
         </div>
             </div>
       <div class="stepbox" id="tierBox" style="--ac:var(--M6)">
-        <div class="step"><span class="stepn">B</span><h3>Choose your harmonies</h3><span class="note" id="mixSum"></span></div>
-        <div class="mixintro"><p class="note">Each family has its own sound, and your picks become the song that plays when the game ends. <b style="color:var(--uni)">Equal</b> (+1) is always on.</p><button class="ghostbtn hearmix" id="hearMix" type="button">▶ Hear them</button></div>
+        <div class="step"><span class="stepn">B</span><h3>Choose the game’s harmonies</h3><span class="note" id="mixSum"></span></div>
+        <div class="mixintro"><p class="note">Each family has its own sound, and these picks become the song that plays when the game ends. <b style="color:var(--uni)">Equal</b> (+1) is always on.</p><button class="ghostbtn hearmix" id="hearMix" type="button">▶ Hear them</button></div>
         <div class="groups" id="groups"></div>
         <p class="note" id="mixNote"></p>
       </div>
@@ -756,11 +766,11 @@ const tierOn=()=>inGame()?!!S.tier:pickerOn();
 /* The eleven ratios come in five families, each with its own sound. Players switch families (or single ratios) on and off,
    so every game has its own set of harmonies, and its own song at the end. */
 const GROUPS=[
-  {id:'pure',name:'Pythagoras’ Pure',mood:'open and bright',ratios:['2:1','3:2','4:3']},
-  {id:'wide',name:'Wide Echoes',mood:'big and echoing',ratios:['3:1','4:1','8:3']},
-  {id:'sweet',name:'Sweet Thirds',mood:'warm and happy',ratios:['5:4','5:3']},
-  {id:'bitter',name:'Bittersweet',mood:'tender and wistful',ratios:['6:5','8:5']},
-  {id:'tension',name:'Tension',mood:'a clash that wants to move',ratios:['9:8']}];
+  {id:'pure',lvl:'Easy',name:'Pythagoras’ Pure',mood:'open and bright',ratios:['2:1','3:2','4:3']},
+  {id:'wide',lvl:'Medium',name:'Wide Echoes',mood:'big and echoing',ratios:['3:1','4:1','8:3']},
+  {id:'sweet',lvl:'Medium',name:'Sweet Thirds',mood:'warm and happy',ratios:['5:4','5:3']},
+  {id:'bitter',lvl:'Hard',name:'Bittersweet',mood:'tender and wistful',ratios:['6:5','8:5']},
+  {id:'tension',lvl:'Hard',name:'Tension',mood:'a clash that wants to move',ratios:['9:8']}];
 const ALLR=GROUPS.flatMap(g=>g.ratios);
 const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 /* a mix that matches one of the three tuned sets uses its checked stone layouts and level ratings */
@@ -775,17 +785,17 @@ const curMix=()=>inGame()?(!S.tier?['2:1','3:2','4:3']:S.tier==='custom'?S.ratio
 const GCOL={pure:'var(--oct)',wide:'var(--ele)',sweet:'var(--M6)',bitter:'var(--m6)',tension:'var(--tone)'};
 function rarityLine(){const hs=activeH();if(!hs.length)return '';const by=hs.slice().sort((a,b)=>(a.p+a.q)-(b.p+b.q)),e=by[0],r=by[by.length-1];
   return e===r?`${e.p}:${e.q} needs a total length divisible by ${e.p+e.q}.`:`Rarer harmonies earn more: pieces in p:q need a total length divisible by p + q, so ${e.p}:${e.q} (multiples of ${e.p+e.q}) is the easiest to find and ${r.p}:${r.q} (multiples of ${r.p+r.q}) the rarest.`}
-function mixLine(){return `<b style="color:var(--M6)">Your harmonies:</b> ${mixName(curMix())}.`}
+function mixLine(){return `<b style="color:var(--M6)">This game’s harmonies:</b> ${mixName(curMix())}.`}
 function renderGroups(){
   const on=pickerOn(),L=on?setup.ratios:['2:1','3:2','4:3'];
   $('groups').innerHTML=GROUPS.map(g=>{const n=g.ratios.filter(r=>L.includes(r)).length,st=n===g.ratios.length?'on':n?'some':'';
-    return `<div class="grp ${st}" style="--gc:${GCOL[g.id]}"><button type="button" class="gtog" data-g="${g.id}" aria-pressed="${n===g.ratios.length}" ${on?'':'disabled'}><b>${g.name}</b><span>${g.mood}</span></button>
+    return `<div class="grp ${st}" style="--gc:${GCOL[g.id]}"><button type="button" class="gtog" data-g="${g.id}" aria-pressed="${n===g.ratios.length}" ${on?'':'disabled'}><b>${g.name}</b><span><em class="glv lv-${g.lvl.toLowerCase()}" style="margin:0 5px 0 0">${g.lvl}</em>${g.mood}</span></button>
       <div class="rats">${g.ratios.map(r=>{const h=CHR.find(x=>`${x.p}:${x.q}`===r);return `<button type="button" class="rchip c-${h.cls}" data-r="${r}" aria-pressed="${L.includes(r)}" ${on?'':'disabled'} title="${h.name}, +${h.pts}"><span class="r">${r}</span><span class="nm">${h.name}</span></button>`}).join('')}</div>
       <button type="button" class="ghostbtn ghear" data-gh="${g.id}" aria-label="Hear ${g.name}">▶</button></div>`}).join('');
   const k=presetOf(L),n=L.length;
   $('mixSum').textContent=`${n} harmon${n===1?'y':'ies'} + equal`;
   $('mixNote').innerHTML=!on?'With 3–4 players, Chord Collector uses Pythagoras’ Pure, the three harmonies its stones were balanced for.'
-    :k==='custom'?(setup.rule!=='chords'&&setup.P===2?'Your own mix: when you begin, the Oracle checks stone layouts for your mix and keeps the fairest one.':'')
+    :k==='custom'?(setup.rule!=='chords'&&setup.P===2?'Custom mix: when you begin, the Oracle checks stone layouts for this mix and keeps the fairest one.':'')
     :`This mix has checked stone layouts and level ratings for every string.`;
   $('groups').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=GROUPS.find(x=>x.id===b.dataset.g),all=g.ratios.every(r=>setup.ratios.includes(r));
     let nx=all?setup.ratios.filter(r=>!g.ratios.includes(r)):setup.ratios.concat(g.ratios.filter(r=>!setup.ratios.includes(r)));
@@ -924,7 +934,7 @@ const ROBOT_NAME='Robo';
 let robotT=null,robotPlacing=false;
 const robotTurn=()=>!!(S&&S.robot&&!gameOver()&&turn()===S.robot.seat);
 function stopRobot(){clearTimeout(robotT);robotT=null}
-function maybeRobot(){if(!robotTurn()||robotT)return;robotT=setTimeout(()=>{robotT=null;if(!robotTurn()||screenNow!=='game'||!$('overlay').classList.contains('hidden'))return maybeRobotLater();
+function maybeRobot(){if(!robotTurn()||robotT)return;robotT=setTimeout(()=>{robotT=null;if(!robotTurn()||screenNow!=='game'||!$('overlay').classList.contains('hidden')||$('songStage'))return maybeRobotLater();
   const x=robotPick();robotPlacing=true;try{place(x)}finally{robotPlacing=false}},S.robot.level==='hard'?1300:1000)}
 function maybeRobotLater(){clearTimeout(robotT);robotT=setTimeout(()=>{robotT=null;maybeRobot()},600)}
 function robotPick(){
@@ -961,6 +971,7 @@ function robotPick(){
   return picks[Math.floor(Math.random()*picks.length)]}
 function place(pos){
   if(robotTurn()&&!robotPlacing)return;   // wait for the robot
+  if($('songStage')&&!robotPlacing)return;   // wait for the music break to end
   const e=evaluate(S.n,cuts(),pos);if(!e.ok)return;
   const who=turn();
   if(isChords())return placeChord(pos,e,who);
@@ -1019,7 +1030,7 @@ function finale(){
         flash={lit,e:{pts:0,unis:[],nbrs:[],ratio:null},who:p,newIdx:[],t:Date.now()};
         box.querySelector('.fchips').insertAdjacentHTML('beforeend',`<span class="fchip">${chordChip(it.h)}<small>${it.l} | ${it.r}</small></span>`);
         const tot=box.querySelector('.ftot');tot.textContent=total;tot.classList.remove('bump');void tot.offsetWidth;tot.classList.add('bump');
-        if(audio()){const i=finIdx++,[lo,hi,bass]=songPair(it.pos,S.n,it.l,it.r,i);if(i%4===0)note(bass,0,.12);note(lo,0,.2);note(hi,.16,.2);note(lo,.44,.15);note(hi,.44,.15)}
+        if(audio()){startSound();const i=finIdx++,[lo,hi,bass]=songPair(it.pos,S.n,it.l,it.r,i);if(i%4===0)note(bass,0,.12);note(lo,0,.2);note(hi,.16,.2);note(lo,.44,.15);note(hi,.44,.15)}
         render(true)},t);
       t+=STEP});
     t+=900;
@@ -1030,18 +1041,18 @@ function finale(){
    notes float out of it, and every player's counter bounces when one of their harmonies plays. Then the results come back. ===== */
 let songT=[];
 function stopSong(){songT.forEach(clearTimeout);songT=[];const b=$('songStage');if(b)b.remove();document.querySelectorAll('.flynote').forEach(x=>x.remove());fin=null;flash=null}
-function songShow(songs){
-  stopSong();stopFinale();if(!songs.length){showResults();return}
+function songShow(songs,opt){opt=opt||{};
+  stopSong();stopFinale();const after=opt.done||showResults;if(!songs.length||!songs.some(x=>x.notes.length)){if(opt.empty)opt.empty();else after();return}
   const tl=playSong(songs),box=document.createElement('div'),T=(fn,s2)=>songT.push(setTimeout(fn,s2*1000));
   box.id='songStage';box.className='songstage';box.setAttribute('aria-live','polite');
   const counts=S.names.map(()=>0);
-  box.innerHTML=`<div class="sshead"><span class="sstitle">♪ ${songs.length>1?'The match’s song':`The song of game ${songs[0].g+1}`}</span>
+  box.innerHTML=`<div class="sshead"><span class="sstitle">♪ ${opt.title||(songs.length>1?'The match’s song':`The song of game ${songs[0].g+1}`)}</span>
       <button class="ghostbtn fskip" type="button" id="songStop">Done ▸</button></div>
     <div class="ssplayers">${S.names.map((nm,i)=>`<div class="ssp" data-sp="${i}" style="--pc:${C(i)}"><span class="ssav">${esc(initialOf(S.names,i))}</span><span class="ssnm">${esc(nm)}</span><span class="sscnt">♪ 0</span><span class="ssbub"></span></div>`).join('')}</div>
     <div class="sstrack">${songs.map((sg,k)=>`${songs.length>1?`<span class="ssg">Game ${sg.g+1}</span>`:''}${sg.notes.map((nt,i)=>`<span class="ssn" data-k="${k}" data-i="${i}" style="--pc:${C(nt[2])}" title="${esc(S.names[nt[2]])}: ${nt[4].name}">${nt[4].name==='Unison'?'=':`${nt[4].p}:${nt[4].q}`}</span>`).join('')}`).join('')}</div>`;
   $('stagebox').insertBefore(box,$('scroller'));
   try{$('stagebox').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}
-  const done=()=>{stopSong();render();showResults()};
+  const done=()=>{stopSong();render();after()};
   $('songStop').onclick=done;
   const live=sg=>sg.g===S.g&&sg.n===S.n;   // the board still shows this game, so its bridges can light up
   tl.line.forEach(ev=>T(()=>{
@@ -1067,12 +1078,12 @@ function gameSong(){const per=finaleItems(),all=[];per.forEach((list,p)=>list.fo
 function songFreqs(n,l,r){let a=110*n/l,b=110*n/r;while(Math.max(a,b)>1100){a/=2;b/=2}while(Math.min(a,b)<140&&Math.max(a,b)<550){a*=2;b*=2}
   const k=homeHz()/220;a*=k;b*=k;while(Math.max(a,b)>1800){a/=2;b/=2}while(Math.min(a,b)<90){a*=2;b*=2}return [Math.min(a,b),Math.max(a,b)]}
 /* plays the song and returns its timeline: when each harmony sounds (seconds from now) and when the closing chord comes */
-function playSong(songs){const snd=audio(true);let t=.25;const beat=.62,line=[];
-  let idx=0;songs.forEach((sg,k)=>{sg.notes.forEach((nt,i)=>{const [l,r,,pos]=nt;const [lo,hi,bass]=songPair(pos==null?sg.n/2:pos,sg.n,l,r,idx);if(snd&&idx%4===0)note(bass,t,.13);idx++;line.push({t,song:k,i,nt});
+function playSong(songs){const snd=audio(true);if(snd)startSound();let t=.25;const beat=.62,line=[];
+  let idx=0;songs.forEach((sg,k)=>{sg.notes.forEach((nt,i)=>{const [l,r,,pos]=nt;const [lo,hi,bass]=songPair(pos==null?sg.n/2:pos,sg.n,l,r,idx);if(snd&&idx)nextSound(t);if(snd&&idx%4===0)note(bass,t,.13);idx++;line.push({t,song:k,i,nt});
     if(snd){note(lo,t,.2);note(hi,t+beat*.35,.18)}if(i%4===3){if(snd){note(lo,t+beat,.12);note(hi,t+beat,.12)}t+=beat*.7}t+=beat});t+=beat*.8});
   return {line,end:t,total:t+1.6}}
-function hearRatios(list){if(!audio(true))return;const f=homeHz();let t=.05;
-  CHR.filter(h=>list.includes(`${h.p}:${h.q}`)).sort((a,b)=>a.pts-b.pts).forEach(h=>{note(f,t,.2);note(f*h.p/h.q,t+.14,.18);t+=.55});note(f,t+.1,.16);note(f*2,t+.1,.14)}
+function hearRatios(list){if(!audio(true))return;startSound();const f=homeHz();let t=.05,k=0;
+  CHR.filter(h=>list.includes(`${h.p}:${h.q}`)).sort((a,b)=>a.pts-b.pts).forEach(h=>{if(k++)nextSound(t);note(f,t,.2);note(f*h.p/h.q,t+.14,.18);t+=.55});note(f,t+.1,.16);note(f*2,t+.1,.14)}
 function endGame(){
   S.songs=S.songs||[];S.songs[S.g]=gameSong();
   S.results.push(S.scores.slice());S.scores.forEach((v,i)=>S.totals[i]+=v);save();showResults()}
@@ -1122,14 +1133,27 @@ function audio(){
       const dry=actx.createGain(),conv=actx.createConvolver(),wet=actx.createGain(),comp=actx.createDynamicsCompressor();
       const len=Math.floor(actx.sampleRate*2.8),ir=actx.createBuffer(2,len,actx.sampleRate);
       for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
-      conv.buffer=ir;dry.connect(comp);conv.connect(wet);wet.connect(comp);comp.connect(actx.destination);bus={dry,conv,wet}}
+      conv.buffer=ir;dry.connect(comp);conv.connect(wet);wet.connect(comp);comp.connect(actx.destination);bus={dry,conv,wet,comp,ir};phrases=[];curP=null}
     if(actx.state==='suspended')actx.resume();bus.wet.gain.value=.6;return actx}catch(e){return null}
 }
 function stopAudio(){if(!actx)return;const c=actx;actx=null;bus=null;for(const k in ksCache)delete ksCache[k];try{c.close()}catch(e){}}
 function setSound(v){soundOn=!!v;if(!soundOn)stopAudio();document.querySelectorAll('#soundBtn,.sndTog').forEach(b=>{b.setAttribute('aria-pressed',soundOn);b.textContent=soundOn?'♪ On':'♪ Off'});const b=$('soundBtn');b.title=soundOn?'Sound is on: click to mute':'Sound is off: click to turn it on'}
 document.addEventListener('visibilitychange',()=>{if(!actx)return;try{document.hidden?actx.suspend():soundOn&&actx.resume()}catch(e){}});
 addEventListener('pagehide',stopAudio);
-const out=n=>{n.connect(bus.dry);n.connect(bus.conv)};
+/* ===== one sound at a time =====
+   Every sound event (a bridge, a harmony sample, each harmony of a song or finale) plays in its own "phrase": its notes and
+   its own reverb tail. When a new event starts, the phrase before it fades out in 70 ms, so a new sound always takes over
+   cleanly instead of piling up on top of the last one. */
+let phrases=[],curP=null;
+function makePhrase(){const pin=actx.createGain(),conv=actx.createConvolver(),wet=actx.createGain(),pout=actx.createGain();
+  conv.buffer=bus.ir;wet.gain.value=bus.wet.gain.value;pin.connect(pout);pin.connect(conv);conv.connect(wet);wet.connect(pout);pout.connect(bus.comp);return {pin,wet,pout}}
+function fadePhrase(p,at){try{const g=p.pout.gain;g.cancelScheduledValues(at);g.setValueAtTime(1,at);g.linearRampToValueAtTime(0,at+.07)}catch(e){}
+  setTimeout(()=>{try{p.pout.disconnect();p.pin.disconnect()}catch(e){}},Math.max(0,(at-actx.currentTime+.3)*1000));phrases=phrases.filter(x=>x!==p)}
+/* a new sound now: everything still ringing (or queued, like the rest of a song) gives way */
+function startSound(){if(!audio(true))return;const now=actx.currentTime;phrases.slice().forEach(p=>fadePhrase(p,now));curP=makePhrase();phrases.push(curP)}
+/* the next sound in a sequence (song, finale, list of samples), starting `when` seconds from now: only the one before it gives way */
+function nextSound(when){if(!actx)return;const at=actx.currentTime+when;if(curP)fadePhrase(curP,at);curP=makePhrase();phrases.push(curP)}
+const out=n=>{if(!curP){curP=makePhrase();phrases.push(curP)}n.connect(curP.pin)};
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
 /* every node a note creates is disconnected after it has finished, so long sessions don't pile up audio work */
 let made=[];const mk=n=>{made.push(n);return n};
@@ -1231,7 +1255,7 @@ function voice(inst,f,t,vol,g){
 function note(f,when,vol){
   if(window.__noteLog)window.__noteLog.push([Math.round(f),+when.toFixed(2)]);   // test hook
   made=[];const t=actx.currentTime+when,g=mk(actx.createGain());out(g);
-  const v=VIBES[vibe];bus.wet.gain.value=v.inst==='suikinkutsu'?.95:v.inst==='armonica'?.75:.6;
+  const v=VIBES[vibe];bus.wet.gain.value=v.inst==='suikinkutsu'?.95:v.inst==='armonica'?.75:.6;if(curP)curP.wet.gain.value=bus.wet.gain.value;
   const dur=voice(window.__instTry||v.inst||'bowl',f,t,vol,g);   // __instTry: audition hook for tests
   const list=made;made=[];setTimeout(()=>list.forEach(n=>{try{n.disconnect()}catch(e){}}),(when+dur+.8)*1000);
 }
@@ -1279,7 +1303,7 @@ function widthOf(l,r){if(l===r)return 3;const q=Math.max(l,r)/Math.min(l,r);retu
 function songPair(pos,n,l,r,i){const tones=chordTones(Math.floor(i/4)),w=widthOf(l,r),top=tones.length-1-w;
   const k=Math.max(0,Math.min(top,Math.round(pos/n*top)));return [tones[k],tones[k+w],tones[0]/2]}
 function sound(e,pos){
-  if(!audio())return;
+  if(!audio())return;startSound();
   if(e.ch){let t=0;
     const [lo,hi]=pairAt(pos,S.n,e.left,e.right);
     if(e.ch.mine){t=interval(lo,hi,0,.22)+.1}else{note(lo,0,.12);note(hi,.12,.12);t=.45}
@@ -1292,7 +1316,7 @@ function sound(e,pos){
 }
 /* the harmonies in the rules can be heard on their own */
 function demo(kind){
-  if(!audio())return 0;const f=homeHz();
+  if(!audio())return 0;startSound();const f=homeHz();
   if(kind==='scale'){note(f,0,.24);const v=VIBES[vibe],n=v.scale.length;for(let i=0;i<=n;i++)note(f*stepRatio(i),.9+i*.24,.2*(1-i*.03));note(f,.9+(n+1)*.24+.2,.2);note(f*2,.9+(n+1)*.24+.2,.16);return .9+(n+1)*.24+1.4}
   if(kind==='uni'){note(f,0,.22);note(f,.4,.22);note(f,.85,.18);note(f,.85,.14);return 2}
   const r=kind.includes(':')?(([p,q])=>({p:+p,q:+q}))(kind.split(':')):RATIOS.find(x=>x.cls===kind);return interval(f,f*r.p/r.q,0,.22)+.4;
@@ -1433,7 +1457,7 @@ function renderPanel(e,m){
   const over=gameOver(),who=turn();
   const ru=over?null:runOf(S.bridges.length);
   $('turnTitle').innerHTML=over?'The game is complete':robotTurn()?`🤖 <span style="color:${C(who)}">${esc(S.names[who])}</span> is thinking…`:`<span style="color:${C(who)}">${esc(S.names[who])}</span>, your turn${ru&&ru.b>ru.a?` <span class="sub" style="font-size:18px">· bridge ${S.bridges.length-ru.a+1} of ${ru.b-ru.a+1}</span>`:''}`;
-  $('turnHint').textContent=over?'':`${bridgesLeft(who)} bridge${bridgesLeft(who)===1?'':'s'} left. `+(showSplit()?'Tap a mark on the string to see the split.':'Tap a mark, then place it. Do the reckoning in your head!');
+  $('turnHint').textContent=over?'':`${bridgesLeft(who)} bridge${bridgesLeft(who)===1?'':'s'} left. `+(sel!=null&&!robotTurn()?`Mark ${sel} is chosen: click it again (or Place bridge) to place it. To look elsewhere, move away from it, tap another mark, or press Cancel.`:showSplit()?'Tap a mark on the string to see the split.':'Tap a mark, then place it. Do the reckoning in your head!');
   let body='';
   if(over)body=`<div class="ph">Every bridge is placed.</div>`;
   else if(errMsg)body=`<div class="err" role="alert">${esc(errMsg)}</div>`;
@@ -1545,7 +1569,10 @@ function renderLog(){
 
 /* ================= input ================= */
 function rawAt(clientX){const r=$('stage').getBoundingClientRect();return (clientX-r.left-geo.pad)/geo.unit}
-$('stage').addEventListener('pointermove',ev=>{if(!S||gameOver()||ev.pointerType!=='mouse')return;const m=Math.round(rawAt(ev.clientX));const v=(m>0&&m<S.n)?m:null;if(v!==hover){hover=v;if(sel==null){errMsg=null;errCell=null}schedule(true)}});
+$('stage').addEventListener('pointermove',ev=>{if(!S||gameOver()||ev.pointerType!=='mouse')return;const m=Math.round(rawAt(ev.clientX));const v=(m>0&&m<S.n)?m:null;
+  /* a chosen mark stays chosen while the mouse is near it; move 2 or more marks away and the preview follows the mouse again */
+  if(sel!=null&&v!=null&&Math.abs(v-sel)>=2){sel=null;errMsg=null;errCell=null;hover=v;render();return}
+  if(v!==hover){hover=v;if(sel==null){errMsg=null;errCell=null}schedule(true)}});
 $('stage').addEventListener('pointerleave',()=>{if(hover!=null){hover=null;schedule(true)}});
 $('stage').addEventListener('click',ev=>{
   if(!S||gameOver()||robotTurn())return;const raw=rawAt(ev.clientX);const cs=cuts();
@@ -1566,7 +1593,7 @@ $('placeBtn').onclick=()=>{if(sel!=null)place(sel)};
 $('cancelBtn').onclick=()=>{sel=null;errMsg=null;errCell=null;render()};
 function persist(){try{localStorage.setItem(KEY_MODE,JSON.stringify({mv:3,kid,assist,soundOn,vibe,scale}))}catch(e){}}
 $('title').addEventListener('click',ev=>{const l=ev.target.closest('.tl');if(!l)return;l.classList.remove('pluck');void l.offsetWidth;l.classList.add('pluck');
-  if(audio())note(homeHz()*TITLE_STEPS[+l.dataset.k],0,.2)});
+  if(audio()){startSound();note(homeHz()*TITLE_STEPS[+l.dataset.k],0,.2)}});
 $('kidSw').onclick=()=>{kid=!kid;if(kid)assist=2;persist();applyMode();if(S)render();else renderSetup()};
 document.querySelectorAll('[data-assist]').forEach(b=>b.onclick=()=>{assist=+b.dataset.assist;persist();applyMode();if(S)render()});
 $('soundBtn').onclick=()=>{setSound(!soundOn);persist()};
@@ -1600,6 +1627,10 @@ function tourSteps(){
      frames:[{b:[{pos:8,c:cl[0]}],o:{}},{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1 Octave'}],pts:[{pos:8,c:gold,txt:'+2'}]},snd:oct}]},
     {t:'Not every cut sings',say:`<b>7</b> and <b>5</b> don’t make a harmony, so that bridge scores nothing. Look for <b>nice number pairs</b> like 2 : 1, 3 : 2 or 4 : 3.`,
      frames:[{b:[],o:{hand:7}},{b:[{pos:7,c:cl[1],drop:1}],o:{dead:['0-7','7-12'],tags:[{pos:7,c:'var(--rose)',txt:'no harmony',x:1}]},snd:thud}]},
+    {t:'Quick trick: spot a harmony',say:`Add the harmony’s two numbers: <b>3 : 2</b> → 3 + 2 = <b>5</b>. A piece of <b>15</b> divides by 5 (15 ÷ 5 = 3), so it can split 3 : 2 → <b>9 | 6</b>.`,n:15,
+     frames:[{b:[],o:{tags:[{pos:7.5,c:'var(--fif)',txt:'15 ÷ (3 + 2) = 3'}]}},{b:[],o:{hand:9,tags:[{pos:7.5,c:'var(--fif)',txt:'3 × 3 = 9 · 3 × 2 = 6'}]}},
+             {b:[{pos:9,c:cl[0],drop:1}],o:{lit:{'0-9':'var(--fif)','9-15':'var(--fif)'},tags:[{pos:9,c:'var(--fif)',txt:'3:2 Fifth'}],pts:[{pos:9,c:'var(--fif)',txt:'+4'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1.5),.25,.18)}}}],
+     tip:`<div class="tipbox" style="margin-top:6px"><ol style="font-size:13.5px"><li>Small sums (2 : 1 → 3) fit almost anywhere. Big sums (9 : 8 → 17) are rare, so they score more.</li><li>No match? That cut makes no harmony.</li></ol></div>`},
     {t:'Take turns like a snake',say:`<b style="color:${cl[0]}">${nm[0]}</b> starts with one bridge. After that, everyone places <b>two in a row</b>.`,turns:true},
     ...(both?[{t:'Chord Collector: keep your points',say:`In <b style="color:var(--oct)">Chord Collector</b> you score the moment you place, and <b>nobody can take your points away</b>. Collect as many harmonies as you can!`,
      frames:[{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},pts:[{pos:8,c:cl[0],txt:'+2'}]}},
@@ -1614,14 +1645,14 @@ function tourSteps(){
      frames:[{b:[{pos:4,c:cl[1]},{pos:8,c:cl[0]},{pos:10,c:cl[1]}],o:{}},{b:[{pos:4,c:cl[1]},{pos:8,c:cl[0]},{pos:10,c:cl[1]}],o:{lit:{'0-4':'var(--fif)','4-8':'var(--fou)','8-10':'var(--M6)','10-12':'var(--uni)'},pts:[{pos:6,c:'var(--star)',txt:'♪ ♫ ♪'}]},snd:()=>{if(audio(true))[1,1.25,1.5,2].forEach((x,i)=>note(f(x),i*.18,.16))}}]}]}}
 function showTour(k,from){stopTour();if(from!==undefined)tourFrom=from;const {steps,cl,nm}=tourSteps();k=Math.max(0,Math.min(steps.length-1,k||0));const st=steps[k],last=k===steps.length-1;
   const stage=st.turns?`<div class="tturns">${[[0],[1,1],[0,0],[1,1],[0]].map(g=>`<span class="tgrp">${g.map(w=>`<i style="--bc:${cl[w]}">${esc(initialOf(nm.map(x=>x.replace(/&amp;/g,'&')),w))}</i>`).join('')}</span>`).join('')}</div>`
-    :`<div id="tourMini">${miniHTML(12,st.frames[0].b,st.frames[0].o)}</div>`;
+    :`<div id="tourMini">${miniHTML(st.n||12,st.frames[0].b,st.frames[0].o)}</div>${st.tip||''}`;
   openModal(`<div class="tour"><div class="tstep">Step ${k+1} of ${steps.length}</div><h2 id="ovTitle">${st.t}</h2><p class="tsay">${st.say}</p>${stage}
     <div class="tdots">${steps.map((_,i)=>`<span class="${i===k?'on':''}"></span>`).join('')}</div>
     <div class="row" style="margin-top:12px;gap:10px">${k?'<button class="ghostbtn" id="tBack">◀ Back</button>':''}<button class="ghostbtn" id="tAgain">↻ Again</button><button class="primary" id="tNext">${last?'Let’s play!':'Next ▶'}</button></div></div>`,()=>{
     $('tNext').onclick=()=>{if(last){stopTour();closeModal();if(tourFrom==='menu'){tourFrom=null;wstep=1;show('setup')}}else showTour(k+1)};$('tNext').focus();
     if($('tBack'))$('tBack').onclick=()=>showTour(k-1);$('tAgain').onclick=()=>showTour(k);
-    if(st.turns){const is=[...document.querySelectorAll('.tturns i')];is.forEach((x,i)=>tourT.push(setTimeout(()=>{is.forEach(y=>y.classList.remove('on'));x.classList.add('on');if(audio(true))note(homeHz()*(i%2?1.5:1),0,.12)},400+i*550)));return}
-    st.frames.forEach((fr,i)=>{if(!i)return;tourT.push(setTimeout(()=>{const m=$('tourMini');if(!m)return;m.innerHTML=miniHTML(12,fr.b,fr.o);if(fr.snd)fr.snd()},300+i*900))});
+    if(st.turns){const is=[...document.querySelectorAll('.tturns i')];is.forEach((x,i)=>tourT.push(setTimeout(()=>{is.forEach(y=>y.classList.remove('on'));x.classList.add('on');if(audio(true)){startSound();note(homeHz()*(i%2?1.5:1),0,.12)}},400+i*550)));return}
+    st.frames.forEach((fr,i)=>{if(!i)return;tourT.push(setTimeout(()=>{const m=$('tourMini');if(!m)return;m.innerHTML=miniHTML(st.n||12,fr.b,fr.o);if(fr.snd){startSound();fr.snd()}},300+i*900))});
   })}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tour]')){ev.preventDefault();showTour(0,null)}});
 /* the play style, always on screen during a game (tap it for the settings) */
@@ -1650,6 +1681,10 @@ function settingsHTML(){
     <div class="row" style="margin-top:16px"><button class="primary" id="okSet">Close</button></div>`}
 function showSettings(){if(!S)return;openModal(settingsHTML(),()=>{$('okSet').onclick=closeModal})}
 $('setBtn').onclick=showSettings;
+/* music break: play every harmony on the board right now, any time during a game */
+$('musicBtn').onclick=()=>{if(!S||$('songStage'))return;
+  songShow([gameSong()],{title:'Music break: the harmonies on the board now',done:()=>{if(robotTurn())maybeRobotLater()},
+    empty:()=>openModal(`<h2 id="ovTitle">♪ Nothing to play yet</h2><p class="sub" style="margin-top:8px">${isChords()?'No chords are ringing on the string right now.':'Nobody has made a harmony yet.'} Make one, then take a music break!</p><div class="row" style="margin-top:14px"><button class="primary" id="okMB">OK</button></div>`,()=>{$('okMB').onclick=closeModal})})};
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-showset]'))showSettings()});
 $('helpBtn').onclick=()=>openModal(`<div class="howhead"><h2 id="ovTitle">How to play</h2><button class="ghostbtn watchbtn" type="button" data-tour="1">▶ Watch how to play</button></div><div class="rules">${rulesHTML()}</div><div class="row" style="margin-top:16px"><button class="primary" id="okHelp">Got it</button></div>`,()=>{$('okHelp').onclick=closeModal});
 document.addEventListener('click',ev=>{if(!ev.target.closest('.name.open'))document.querySelectorAll('.name.open').forEach(x=>{x.classList.remove('open');const d=x.querySelector('.cdot');d&&d.setAttribute('aria-expanded','false')});const i=ev.target.closest('.info');document.querySelectorAll('.info.open').forEach(x=>{if(x!==i)x.classList.remove('open')});if(i)i.classList.toggle('open')});
@@ -1738,6 +1773,11 @@ function rulesHTML(){
   ${row(`<span class="chip" style="color:var(--stone)"><span class="stonecap" style="position:static;transform:rotate(45deg);width:12px;height:12px;box-shadow:none"></span>stone</span>`,'<b style="color:var(--star)">Sacred stones</b> are set by the Oracle before each game. They split the string like bridges but belong to no one.')}
   ${(S?S.snake:setup.P===2)?'<p><b>Snake order.</b> The first player places one bridge; after that, each player places <b>two bridges in a row</b>, and the first player places the last one. Quick: A · BB · AA · BB · A. Long: A · BB · AA · BB · AA · BB · A. The stones are checked so neither seat starts ahead, so one game is enough.</p>':''}
   <p>${matchLen()==='one'?'A match is <b>one game</b>. If it ends level, a deciding game is played.':'A match is one game per player, and <b>your points add up across every game</b>. The highest total wins, so a big lead can be protected and a deficit can be chased.'}</p>
+  <div class="tipbox"><h4>Quick trick: spot a harmony fast</h4><ol>
+  <li>Add the two numbers of the harmony: 2 : 1 → <span class="sum">3</span>, 3 : 2 → <span class="sum">5</span>, 4 : 3 → <span class="sum">7</span>.</li>
+  <li>If the piece divides evenly by that sum, it can make that harmony. 15 ÷ 5 = 3, so 15 splits into 3 : 2.</li>
+  <li>Multiply back to find the spot: 3 × 3 = <b>9</b> and 3 × 2 = <b>6</b>, so cut it 9 | 6.</li>
+  <li>Small sums show up all the time. Big sums (9 : 8 needs 17) are rare, so they score more.</li></ol></div>
   <p class="note">Tap a mark to preview, then tap it again (or press Place). Bridges can’t be taken back, so think first: every piece you leave is a piece the next player can cut.</p>
   ${soundBoxHTML()}`;
 }
@@ -1870,7 +1910,7 @@ $('startBtn').onclick=()=>{
     const start=()=>{closeModal();setup.mixPool=tune.best?[tune.best.s]:randomLayouts(setup.n,1);setup.mixMargin=tune.best?tune.best.v:null;
       stopTune();tune.key=null;newMatch()};
     if(tune.best&&Math.abs(tune.best.v)<=1)return start();
-    openModal(`<h2 id="ovTitle">The Oracle is tuning the string…</h2><p class="sub" style="margin-top:8px">Checking stone layouts for your harmonies with perfect play, to find a fair one.</p><div class="tuning" aria-hidden="true"><i></i><i></i><i></i></div>`);
+    openModal(`<h2 id="ovTitle">The Oracle is tuning the string…</h2><p class="sub" style="margin-top:8px">Checking stone layouts for this game’s harmonies with perfect play, to find a fair one.</p><div class="tuning" aria-hidden="true"><i></i><i></i><i></i></div>`);
     whenTuned(setup.B>4?20000:9000,start);return}
   const ns=Object.keys(((setup.rule==='chords'?chcfg(setupTier(),setup.P):clcfg(pickerOn()?setupTier():null,setup.P))||CONFIG[setup.P]).bridges[setup.B].lengths).map(Number);setup.n=setup.n==='random'?ns[Math.floor(Math.random()*ns.length)]:setup.n;
   if(setup.rule==='chords'&&(own||!(((CHSTONES[setupTier()]||{})[setup.P]||{})[setup.B]||{})[setup.n]))setup.mixPool=randomLayouts(setup.n,8);   // Breaker: any layout is fair, since every player opens once on the same stones
@@ -1889,8 +1929,8 @@ setSound(soundOn);fillSound();
 applyMode();
 /* the game always opens on the setup page; a saved match can be picked up with Continue */
 renderSetup();$('bigTitle').innerHTML=titleHTML();show('intro');
-$('bigTitle').addEventListener('click',ev=>{const l=ev.target.closest('.tl');if(!l)return;l.classList.remove('pluck');void l.offsetWidth;l.classList.add('pluck');if(audio(true))note(homeHz()*TITLE_STEPS[+l.dataset.k],0,.2)});
-$('enterBtn').onclick=()=>{if(audio(true)){const f=homeHz();[1,1.25,1.5,2].forEach((x,i)=>note(f*x,i*.09,.14))}show('menu')};
+$('bigTitle').addEventListener('click',ev=>{const l=ev.target.closest('.tl');if(!l)return;l.classList.remove('pluck');void l.offsetWidth;l.classList.add('pluck');if(audio(true)){startSound();}if(audio(true))note(homeHz()*TITLE_STEPS[+l.dataset.k],0,.2)});
+$('enterBtn').onclick=()=>{if(audio(true)){startSound();const f=homeHz();[1,1.25,1.5,2].forEach((x,i)=>note(f*x,i*.09,.14))}show('menu')};
 $('mTour').onclick=()=>showTour(0,'menu');
 $('mSetup').onclick=()=>{wstep=1;show('setup')};
 $('wBack').onclick=()=>{if(wstep===1)show('menu');else setW(wstep-1)};

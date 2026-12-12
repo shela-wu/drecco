@@ -20,6 +20,11 @@ ratios, like 2:1 and 3:2. Here the players share one string and take turns divid
 
 - Click a mark on the string to preview your **bridge**, then click it again (or press **Place bridge**).
 - Each bridge cuts one piece of string into two whole-number pieces. Bridges can't be moved or taken back.
+- Clicking a mark chooses it: click it again (or **Place bridge**) to place it. Move the mouse two or more
+  marks away, tap another mark, or press **Cancel** / **Esc** to go back to previewing as you hover.
+- **♪ Music break** (top right during a game) plays every harmony on the board right now as a short song.
+- **Quick trick for spotting a harmony:** add the ratio's two numbers (3 : 2 → 5). If a piece divides by that
+  sum, it can make the harmony: 15 ÷ 5 = 3, so cut it 9 | 6.
 - **Sacred stones** (grey diamonds) are set before each game. They split the string like bridges but
   belong to no one.
 - The harmonies in play and their points are always shown beside the scores. Tap one to hear it.
@@ -51,13 +56,13 @@ The walkthrough is also in the **Rules** window during a game.
 The eleven ratios come in five families, each with its own sound. Switch whole families on or off, or tap
 single harmonies (at least one stays on). **Equal** (+1) is always on.
 
-| Family | Harmonies (points) |
-|---|---|
-| Pythagoras' Pure | 2:1 octave +2, 3:2 fifth +4, 4:3 fourth +5 |
-| Wide Echoes | 3:1 twelfth +4, 4:1 double octave +4, 8:3 eleventh +7 |
-| Sweet Thirds | 5:4 major third +6, 5:3 major sixth +6 |
-| Bittersweet | 6:5 minor third +7, 8:5 minor sixth +8 |
-| Tension | 9:8 whole tone +10 |
+| Family | Level | Harmonies (points) |
+|---|---|---|
+| Pythagoras' Pure | Easy | 2:1 octave +2, 3:2 fifth +4, 4:3 fourth +5 |
+| Wide Echoes | Medium | 3:1 twelfth +4, 4:1 double octave +4, 8:3 eleventh +7 |
+| Sweet Thirds | Medium | 5:4 major third +6, 5:3 major sixth +6 |
+| Bittersweet | Hard | 6:5 minor third +7, 8:5 minor sixth +8 |
+| Tension | Hard | 9:8 whole tone +10 |
 
 Rarer harmonies score more: a piece can split p:q only if its length divides by p + q. Your harmonies and
 your sound palette make the song that plays at the end of each game. **♪ Play this game's song** (and, at
