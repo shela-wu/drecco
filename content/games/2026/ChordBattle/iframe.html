@@ -444,11 +444,14 @@ body.s-intro .top{display:none}
   background:color-mix(in srgb,var(--pc) 34%,var(--night));border:2px solid var(--pc);animation:mpop .35s ease-out backwards}
 @keyframes mpop{from{opacity:0;transform:scale(.6)}}
 .tcards{display:flex;gap:10px;justify-content:center;margin:4px 8px 4px;flex-wrap:wrap}
-.tcard{flex:1 1 150px;max-width:190px;padding:10px 10px 8px;border-radius:16px;border:2px solid var(--line);background:rgba(170,178,214,.05);opacity:.32;transform:scale(.96);transition:opacity .35s,transform .35s,border-color .35s,background .35s}
+.tcard{flex:1 1 160px;max-width:200px;padding:10px 10px 9px;border-radius:16px;border:2px solid var(--line);background:rgba(170,178,214,.05);opacity:.32;transform:scale(.96);transition:opacity .35s,transform .35s,border-color .35s,background .35s}
 .tcard.on{opacity:1;transform:none;border-color:var(--fif);background:color-mix(in srgb,var(--fif) 14%,transparent)}
 .tcard .tn{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;background:var(--fif);color:var(--night);font-family:var(--head);font-weight:900;font-size:15px}
-.tcard .tl2{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.tcard .tm{display:block;margin-top:2px;font-family:var(--head);font-weight:900;font-size:22px;color:var(--star);white-space:nowrap}
+.tcard .tq{display:flex;align-items:center;justify-content:center;gap:7px;font-family:var(--head);font-weight:900;font-size:15.5px;line-height:1.2;color:var(--star);text-align:left}
+.tcard .tq .tn{flex:none}
+.tcard .tw{display:block;margin-top:4px;font-size:13px;line-height:1.35;color:var(--mute)}
+.tcard .tw b{color:var(--uni)}
+.tcard .tm{display:block;margin-top:6px;font-family:var(--head);font-weight:900;font-size:22px;color:var(--star);white-space:nowrap}
 .tcard .tm b{color:var(--fif)}
 .tcap{min-height:48px;margin:2px auto 0;max-width:520px;padding:8px 14px;border-radius:12px;background:rgba(6,9,24,.55);font-size:15.5px;line-height:1.4;animation:fadeUp .35s ease-out}
 .tsticker{display:flex;gap:10px;align-items:center;max-width:480px;margin:10px auto 2px;padding:10px 14px;border-radius:18px;text-align:left;font-size:15px;line-height:1.4;
@@ -1670,12 +1673,12 @@ function tourSteps(){
      frames:[{b:[{pos:8,c:cl[0]}],o:{}},{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1 Octave'}],pts:[{pos:8,c:gold,txt:'+2'}]},snd:oct}]},
     {t:'Not every cut sings',say:`<b>7</b> and <b>5</b> don’t make a harmony, so that bridge scores nothing. Look for <b>nice number pairs</b> like 2 : 1, 3 : 2 or 4 : 3.`,
      frames:[{b:[],o:{hand:7}},{b:[{pos:7,c:cl[1],drop:1}],o:{dead:['0-7','7-12'],tags:[{pos:7,c:'var(--rose)',txt:'no harmony',x:1}]},snd:thud}]},
-    {t:'Quick trick: spot a harmony',say:`Can this string of <b>15</b> make a <b>3 : 2</b> harmony? Let’s find out in three quick steps!`,n:15,gap:1500,
-     cards:[['1','Add the numbers','3 + 2 = <b>5</b>'],['2','Share the string','15 ÷ 5 = <b>3</b>'],['3','Count the parts','<b>9</b> | <b>6</b>']],
-     frames:[{card:0,b:[],o:{tags:[{pos:7.5,c:'var(--fif)',txt:'3 : 2 → 5 parts'}]}},
-             {card:1,b:[],o:{parts:{u:3},tags:[{pos:7.5,c:'var(--fif)',txt:'5 parts of 3'}]}},
-             {card:2,b:[],o:{parts:{u:3,cols:['var(--fif)','var(--fif)','var(--fif)','var(--fou)','var(--fou)']},hand:9,tags:[{pos:4.5,c:'var(--fif)',txt:'3 parts = 9'},{pos:12,c:'var(--fou)',txt:'2 parts = 6'}]}},
-             {card:2,b:[{pos:9,c:cl[0],drop:1}],o:{lit:{'0-9':'var(--fif)','9-15':'var(--fif)'},tags:[{pos:9,c:'var(--fif)',txt:'3:2 Fifth'}],pts:[{pos:9,c:'var(--fif)',txt:'+4'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1.5),.25,.18)}}}],
+    {t:'Quick trick: spot a harmony',say:`Ask these <b>3 questions</b> about any piece, for any harmony. Let’s try it: can a piece of <b>20</b> make a <b>3 : 2</b>?`,n:20,gap:1900,
+     cards:[['1','How many parts?','3 + 2 = <b>5</b>','3 : 2 means 3 parts on one side and 2 on the other.'],['2','How long is each part?','20 ÷ 5 = <b>4</b> ✓','It shares out evenly, so 20 <b>can</b> make a 3 : 2!'],['3','Where does my bridge go?','3 × 4 = <b>12</b>','3 parts of 4 from the left: cut at 12, so 12 | 8.']],
+     frames:[{card:0,b:[],o:{tags:[{pos:10,c:'var(--fif)',txt:'3 : 2 → 5 parts'}]}},
+             {card:1,b:[],o:{parts:{u:4},tags:[{pos:10,c:'var(--fif)',txt:'5 parts of 4'}]}},
+             {card:2,b:[],o:{parts:{u:4,cols:['var(--fif)','var(--fif)','var(--fif)','var(--fou)','var(--fou)']},hand:12,tags:[{pos:6,c:'var(--fif)',txt:'3 parts = 12'},{pos:16,c:'var(--fou)',txt:'2 parts = 8'}]}},
+             {card:2,b:[{pos:12,c:cl[0],drop:1}],o:{lit:{'0-12':'var(--fif)','12-20':'var(--fif)'},tags:[{pos:12,c:'var(--fif)',txt:'3:2 Fifth'}],pts:[{pos:12,c:'var(--fif)',txt:'+4'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1.5),.25,.18)}}}],
      tip:`<div class="tsticker"><span class="ti" aria-hidden="true">💡</span><span><b>Small sums</b> like 2 : 1 (→ 3) fit almost anywhere. <b>Big sums</b> like 9 : 8 (→ 17) are rare, so they score more!</span></div>`},
     {t:'Take turns like a snake',say:`<b style="color:${cl[0]}">${nm[0]}</b> starts with one bridge. After that, everyone places <b>two in a row</b>.`,turns:true},
     ...(both?[{t:'Chord Collector: keep your points',say:`In <b style="color:var(--oct)">Chord Collector</b> you score the moment you place, and <b>nobody can take your points away</b>. Collect as many harmonies as you can!`,
@@ -1691,7 +1694,7 @@ function tourSteps(){
      frames:[{b:[{pos:4,c:cl[1]},{pos:8,c:cl[0]},{pos:10,c:cl[1]}],o:{}},{b:[{pos:4,c:cl[1]},{pos:8,c:cl[0]},{pos:10,c:cl[1]}],o:{lit:{'0-4':'var(--fif)','4-8':'var(--fou)','8-10':'var(--M6)','10-12':'var(--uni)'},pts:[{pos:6,c:'var(--star)',txt:'♪ ♫ ♪'}]},snd:()=>{if(audio(true))[1,1.25,1.5,2].forEach((x,i)=>note(f(x),i*.18,.16))}}]}]}}
 function showTour(k,from){stopTour();if(from!==undefined)tourFrom=from;const {steps,cl,nm}=tourSteps();k=Math.max(0,Math.min(steps.length-1,k||0));const st=steps[k],last=k===steps.length-1;
   const stage=st.turns?`<div class="tturns">${[[0],[1,1],[0,0],[1,1],[0]].map(g=>`<span class="tgrp">${g.map(w=>`<i style="--bc:${cl[w]}">${esc(initialOf(nm.map(x=>x.replace(/&amp;/g,'&')),w))}</i>`).join('')}</span>`).join('')}</div>`
-    :`<div id="tourMini">${miniHTML(st.n||12,st.frames[0].b,st.frames[0].o)}</div>${st.cards?`<div class="tcards">${st.cards.map(([n,l,m],i)=>`<div class="tcard${i<=(st.frames[0].card??-1)?' on':''}"><span class="tn">${n}</span><span class="tl2">${l}</span><span class="tm">${m}</span></div>`).join('')}</div>`:''}${st.frames.some(fr=>fr.cap)?`<p class="tcap" id="tourCap">${st.frames[0].cap||''}</p>`:''}${st.tip||''}`;
+    :`<div id="tourMini">${miniHTML(st.n||12,st.frames[0].b,st.frames[0].o)}</div>${st.cards?`<div class="tcards">${st.cards.map(([n,l,m,w],i)=>`<div class="tcard${i<=(st.frames[0].card??-1)?' on':''}"><span class="tq"><span class="tn">${n}</span>${l}</span><span class="tm">${m}</span>${w?`<span class="tw">${w}</span>`:''}</div>`).join('')}</div>`:''}${st.frames.some(fr=>fr.cap)?`<p class="tcap" id="tourCap">${st.frames[0].cap||''}</p>`:''}${st.tip||''}`;
   openModal(`<div class="tour"><div class="tstep">Step ${k+1} of ${steps.length}</div><h2 id="ovTitle">${st.t}</h2><p class="tsay">${st.say}</p>${stage}
     <div class="tdots">${steps.map((_,i)=>`<span class="${i===k?'on':''}"></span>`).join('')}</div>
     <div class="row" style="margin-top:12px;gap:10px">${k?'<button class="ghostbtn" id="tBack">◀ Back</button>':''}<button class="ghostbtn" id="tAgain">↻ Again</button><button class="primary" id="tNext">${last?'Let’s play!':'Next ▶'}</button></div></div>`,()=>{
@@ -1819,10 +1822,10 @@ function rulesHTML(){
   ${row(`<span class="chip" style="color:var(--stone)"><span class="stonecap" style="position:static;transform:rotate(45deg);width:12px;height:12px;box-shadow:none"></span>stone</span>`,'<b style="color:var(--star)">Sacred stones</b> are set by the Oracle before each game. They split the string like bridges but belong to no one.')}
   ${(S?S.snake:setup.P===2)?'<p><b>Snake order.</b> The first player places one bridge; after that, each player places <b>two bridges in a row</b>, and the first player places the last one. Quick: A · BB · AA · BB · A. Long: A · BB · AA · BB · AA · BB · A. The stones are checked so neither seat starts ahead, so one game is enough.</p>':''}
   <p>${matchLen()==='one'?'A match is <b>one game</b>. If it ends level, a deciding game is played.':'A match is one game per player, and <b>your points add up across every game</b>. The highest total wins, so a big lead can be protected and a deficit can be chased.'}</p>
-  <div class="tipbox"><h4>Quick trick: spot a harmony fast</h4><ol>
-  <li>Add the two numbers of the harmony: 2 : 1 → <span class="sum">3</span>, 3 : 2 → <span class="sum">5</span>, 4 : 3 → <span class="sum">7</span>.</li>
-  <li>If the piece divides evenly by that sum, it can make that harmony. 15 ÷ 5 = 3, so 15 splits into 3 : 2.</li>
-  <li>Multiply back to find the spot: 3 × 3 = <b>9</b> and 3 × 2 = <b>6</b>, so cut it 9 | 6.</li>
+  <div class="tipbox"><h4>Quick trick: 3 questions to spot a harmony</h4><ol>
+  <li><b>How many parts?</b> Add the harmony’s two numbers: 2 : 1 → <span class="sum">3</span>, 3 : 2 → <span class="sum">5</span>, 4 : 3 → <span class="sum">7</span>.</li>
+  <li><b>How long is each part?</b> Divide the piece by that number. If it shares out evenly, the piece can make that harmony: 20 ÷ 5 = 4 ✓.</li>
+  <li><b>Where does my bridge go?</b> Count the first number of parts from one end: 3 × 4 = <b>12</b>, so cut at 12 → 12 | 8.</li>
   <li>Small sums show up all the time. Big sums (9 : 8 needs 17) are rare, so they score more.</li></ol></div>
   <p class="note">Tap a mark to preview, then tap it again (or press Place). Bridges can’t be taken back, so think first: every piece you leave is a piece the next player can cut.</p>
   ${soundBoxHTML()}`;
