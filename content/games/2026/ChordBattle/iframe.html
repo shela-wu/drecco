@@ -439,6 +439,31 @@ body.s-intro .top{display:none}
 .tdots{display:flex;justify-content:center;gap:7px;margin:14px 0 4px}
 .tdots span{width:9px;height:9px;border-radius:50%;background:rgba(170,178,214,.3)}.tdots span.on{background:var(--oct);transform:scale(1.3)}
 .tour .row{justify-content:center}
+/* walkthrough: equal parts on the mini string, step cards, captions and the tip sticker */
+.mini .mpart{position:absolute;top:52px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:22px;color:#fff;
+  background:color-mix(in srgb,var(--pc) 34%,var(--night));border:2px solid var(--pc);animation:mpop .35s ease-out backwards}
+@keyframes mpop{from{opacity:0;transform:scale(.6)}}
+.tcards{display:flex;gap:10px;justify-content:center;margin:4px 8px 4px;flex-wrap:wrap}
+.tcard{flex:1 1 150px;max-width:190px;padding:10px 10px 8px;border-radius:16px;border:2px solid var(--line);background:rgba(170,178,214,.05);opacity:.32;transform:scale(.96);transition:opacity .35s,transform .35s,border-color .35s,background .35s}
+.tcard.on{opacity:1;transform:none;border-color:var(--fif);background:color-mix(in srgb,var(--fif) 14%,transparent)}
+.tcard .tn{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;background:var(--fif);color:var(--night);font-family:var(--head);font-weight:900;font-size:15px}
+.tcard .tl2{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.tcard .tm{display:block;margin-top:2px;font-family:var(--head);font-weight:900;font-size:22px;color:var(--star);white-space:nowrap}
+.tcard .tm b{color:var(--fif)}
+.tcap{min-height:48px;margin:2px auto 0;max-width:520px;padding:8px 14px;border-radius:12px;background:rgba(6,9,24,.55);font-size:15.5px;line-height:1.4;animation:fadeUp .35s ease-out}
+.tsticker{display:flex;gap:10px;align-items:center;max-width:480px;margin:10px auto 2px;padding:10px 14px;border-radius:18px;text-align:left;font-size:15px;line-height:1.4;
+  background:color-mix(in srgb,var(--oct) 12%,transparent);border:2px dashed color-mix(in srgb,var(--oct) 55%,transparent);transform:rotate(-1deg)}
+.tsticker .ti{font-size:30px;line-height:1}
+.tsticker b{color:var(--oct)}
+/* first-turn coach mark pointing at the Preview control */
+.seg.coachglow{animation:glow 1.4s ease-in-out infinite;border-color:var(--oct)}
+#coach{position:fixed;z-index:40;width:min(340px,calc(100vw - 20px));padding:12px 14px 10px;border-radius:16px;background:var(--panel);backdrop-filter:blur(8px);border:2px solid var(--oct);
+  box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14.5px;line-height:1.45;text-align:left;animation:fadeUp .35s ease-out}
+#coach::before{content:"";position:absolute;top:-9px;left:var(--ax,50%);width:16px;height:16px;margin-left:-8px;background:var(--panel);border-left:2px solid var(--oct);border-top:2px solid var(--oct);transform:rotate(45deg)}
+#coach h4{margin:0 0 4px;font-family:var(--head);font-weight:900;font-size:16px;color:var(--oct)}
+#coach .opts{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin:6px 0 8px;font-size:13.5px}
+#coach .opts span{font-weight:700;white-space:nowrap}
+#coach .row{justify-content:flex-end;margin:0}
 @media(prefers-reduced-motion:no-preference){
  .mini .mbr.drop{animation:mdrop .5s cubic-bezier(.3,1.6,.5,1)}
  @keyframes mdrop{from{transform:translateY(-60px);opacity:0}}
@@ -559,6 +584,8 @@ body.compact .mist{display:none}
 .setlist .fam{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 @media(max-width:600px){.setlist{grid-template-columns:1fr;gap:2px}.setlist dd{margin-bottom:8px}}
 @media(max-width:820px){.top,.setup,.below,.tracker{grid-template-columns:minmax(0,1fr)}.names{grid-template-columns:minmax(0,1fr)}}
+/* narrow screens: the header controls go on their own wrapping line under the title instead of being squeezed beside it */
+@media(max-width:820px){body.playing .top>div,body.compact .top>div{display:block}body.playing .top .row,body.compact .top .row{margin-top:10px!important;justify-content:flex-start;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -875,7 +902,7 @@ const C=i=>((S&&S.colors)||setup.colors)[i];
 let S=null,sel=null,hover=null,flash=null,errMsg=null,errCell=null;
 const KEY_STATE='drecco2026.kanon.state',KEY_MODE='drecco2026.monochord.mode';
 const setup={vsRobot:false,robotLevel:'easy',P:2,B:null,n:null,names:NAMES.slice(),colors:DEFAULT_COLORS.slice(),stones:true,neigh:false,rule:'classic',ratios:['2:1','3:2','4:3','3:1','4:1','8:3','9:8'],match:null,custom:false,stoneText:'',customStones:[]};
-let kid=true,assist=1,soundOn=true;   // kid on by default; it sets how the lore names the instrument (monochord / kanōn) and turns on the full preview. assist: 0 off, 1 split, 2 split + points
+let kid=true,assist=2,soundOn=true;   // kid on by default; it sets how the lore names the instrument (monochord / kanōn) and turns on the full preview. assist: 0 off, 1 split, 2 split + points
 function save(){try{localStorage.setItem(KEY_STATE,JSON.stringify(S))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY_STATE)||'null');if(s&&s.v===6)return s}catch(e){}return null}
 const cuts=()=>S.stones.map(p=>({pos:p,owner:-1})).concat(S.bridges);
@@ -912,8 +939,22 @@ function stonesFor(g){
 function newMatch(){stopFinale();stopSong();stopRobot();
   S={v:6,robot:setup.vsRobot?{seat:1,level:setup.robotLevel}:null,tier:pickerOn()?setupTier():null,ratios:setup.ratios.slice(),mixPool:setup.mixPool||null,songs:[],snake:setup.P===2,baseGames:setupMatch()==='one'?1:setup.P,rule:setup.rule,extra:setup.rule==='chords'?CHX:0,neigh:false,P:setup.P,B:setup.B,n:setup.n,names:setup.names.slice(0,setup.P).map((x,i)=>(x||NAMES[i]).slice(0,14)),colors:setup.colors.slice(0,setup.P),useStones:setup.custom?true:setup.stones,custom:setup.custom?setup.customStones.slice():null,deal:[],dealSpread:0,
      games:setupMatch()==='one'?1:setup.P,g:0,stones:[],bridges:[],log:[],scores:Array(setup.P).fill(0),totals:Array(setup.P).fill(0),results:[]};
-  {const d=dealMatch();S.deal=d.deal;S.dealSpread=d.spread}S.stones=stonesFor(0);sel=hover=flash=null;errMsg=null;errCell=null;save();show('game');render();
+  {const d=dealMatch();S.deal=d.deal;S.dealSpread=d.spread}S.stones=stonesFor(0);sel=hover=flash=null;errMsg=null;errCell=null;
+  assist=2;persist();applyMode();save();show('game');render();showCoach();
 }
+/* At the start of every match the Preview is back on its default, Split + points. A note points at it once, and says the other
+   settings are there for a mental-math challenge. It goes away on Got it, on any Preview choice, or after the first bridge. */
+function hideCoach(){const c=$('coach');if(c)c.remove();document.querySelectorAll('.seg.coachglow').forEach(x=>x.classList.remove('coachglow'))}
+function showCoach(){hideCoach();const seg=document.querySelector('.seg');if(!seg||!seg.offsetParent)return;
+  const d=document.createElement('div');d.id='coach';d.setAttribute('role','note');
+  d.innerHTML=`<h4>👀 Preview helper: Split + points</h4>Every match starts on this setting: before you place, you see the <b>two pieces</b>, the <b>harmony</b> and the <b>points</b>.<br>Want a mental-math challenge? Try:
+    <div class="opts"><span>Split</span><i>only the two pieces: you spot the harmony</i><span>Off</span><i>no preview at all: all in your head!</i></div>
+    <div class="row"><button class="primary" type="button" id="coachOk" style="min-height:36px;padding:0 16px">Got it</button></div>`;
+  document.body.appendChild(d);seg.classList.add('coachglow');
+  const place=()=>{if(!d.isConnected)return;const r=seg.getBoundingClientRect(),w=d.offsetWidth,x=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2));
+    d.style.left=x+'px';d.style.top=(r.bottom+12)+'px';d.style.setProperty('--ax',(r.left+r.width/2-x)+'px')};
+  place();addEventListener('resize',place);addEventListener('scroll',place,{passive:true});
+  $('coachOk').onclick=hideCoach}
 function nextGame(extra){stopFinale();stopSong();stopRobot();S.g++;if(extra)S.games++;S.bridges=[];S.log=[];S.scores=Array(S.P).fill(0);S.stones=stonesFor(S.g);flash=null;sel=null;save();render()}
 const starter=()=>S.g%S.P;
 /* who places bridge number i of this game: strict rotation, or snake order (A · BB · AA · BB ...) in 2-player Chords */
@@ -972,6 +1013,7 @@ function robotPick(){
 function place(pos){
   if(robotTurn()&&!robotPlacing)return;   // wait for the robot
   if($('songStage')&&!robotPlacing)return;   // wait for the music break to end
+  hideCoach();
   const e=evaluate(S.n,cuts(),pos);if(!e.ok)return;
   const who=turn();
   if(isChords())return placeChord(pos,e,who);
@@ -1361,7 +1403,7 @@ const uniChip=x=>`<span class="chip c-uni">${glyph(1,1)}<span class="r">${x}=${x
 /* screens: title → menu → setup (three steps) → game */
 let screenNow='intro';
 const SUBLINE='A game of bridges, ratios and ringing strings for 1 to 4 players.';
-function show(which){screenNow=which;if(which!=='game')$('subline').textContent=SUBLINE;document.body.classList.toggle('playing',which==='game');document.body.classList.toggle('compact',which==='menu'||which==='setup');document.body.classList.toggle('s-intro',which==='intro');
+function show(which){screenNow=which;if(which!=='game')hideCoach();if(which!=='game')$('subline').textContent=SUBLINE;document.body.classList.toggle('playing',which==='game');document.body.classList.toggle('compact',which==='menu'||which==='setup');document.body.classList.toggle('s-intro',which==='intro');
   ['intro','menu','setup','game'].forEach(k=>$(k).classList.toggle('hidden',k!==which));if(which==='setup')setW(wstep);if(which==='menu')renderMenu();try{scrollTo(0,0)}catch(e){}}
 let wstep=1;
 function setW(k){wstep=Math.max(1,Math.min(3,k));document.querySelectorAll('.wpane').forEach(x=>x.classList.toggle('on',+x.dataset.pane===wstep));
@@ -1595,7 +1637,7 @@ function persist(){try{localStorage.setItem(KEY_MODE,JSON.stringify({mv:3,kid,as
 $('title').addEventListener('click',ev=>{const l=ev.target.closest('.tl');if(!l)return;l.classList.remove('pluck');void l.offsetWidth;l.classList.add('pluck');
   if(audio()){startSound();note(homeHz()*TITLE_STEPS[+l.dataset.k],0,.2)}});
 $('kidSw').onclick=()=>{kid=!kid;if(kid)assist=2;persist();applyMode();if(S)render();else renderSetup()};
-document.querySelectorAll('[data-assist]').forEach(b=>b.onclick=()=>{assist=+b.dataset.assist;persist();applyMode();if(S)render()});
+document.querySelectorAll('[data-assist]').forEach(b=>b.onclick=()=>{hideCoach();assist=+b.dataset.assist;persist();applyMode();if(S)render()});
 $('soundBtn').onclick=()=>{setSound(!soundOn);persist()};
 $('newBtn').onclick=()=>openModal(`<h2 id="ovTitle">Start a new match?</h2><p class="sub" style="margin-top:10px">This match will be lost.</p><div class="row" style="margin-top:16px"><button class="primary" id="yesNew">New match</button><button class="ghostbtn" id="noNew">Keep playing</button></div>`,()=>{
   $('yesNew').onclick=()=>{stopFinale();stopRobot();closeModal();try{localStorage.removeItem(KEY_STATE)}catch(e){}S=null;wstep=1;show('setup');renderSetup()};$('noNew').onclick=closeModal});
@@ -1606,6 +1648,7 @@ function miniHTML(n,bridges,o){o=o||{};const X=u=>`${(u/n)*100}%`,cuts=[0,...bri
   h+=`<div class="mpost" style="left:-12px"></div><div class="mpost" style="left:calc(100% + 4px)"></div>`;
   for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],lc=o.lit&&o.lit[a+'-'+b],dead=o.dead&&o.dead.includes(a+'-'+b);
     h+=`<div class="mpiece${lc?' lit':''}${dead?' dead':''}" style="left:calc(${a/n*100}% + 3px);width:calc(${(b-a)/n*100}% - 6px);--lc:${lc||'transparent'}">${b-a}</div>`}
+  if(o.parts){const u=o.parts.u;for(let k=0;k*u<n;k++)h+=`<div class="mpart" style="left:calc(${k*u/n*100}% + 3px);width:calc(${u/n*100}% - 6px);--pc:${(o.parts.cols&&o.parts.cols[k])||'var(--fif)'};animation-delay:${k*.12}s">${u}</div>`}
   bridges.forEach(b=>{h+=`<div class="mbr${b.drop?' drop':''}" style="left:${X(b.pos)};--bc:${b.c}"></div>`});
   (o.tags||[]).forEach(t=>{h+=`<div class="mtag${t.x?' x':''}" style="left:${X(t.pos)};--tc:${t.c}">${t.txt}</div>`});
   (o.pts||[]).forEach(t=>{h+=`<div class="mpts" style="left:${X(t.pos)};--tc:${t.c}">${t.txt}</div>`});
@@ -1627,32 +1670,35 @@ function tourSteps(){
      frames:[{b:[{pos:8,c:cl[0]}],o:{}},{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1 Octave'}],pts:[{pos:8,c:gold,txt:'+2'}]},snd:oct}]},
     {t:'Not every cut sings',say:`<b>7</b> and <b>5</b> don’t make a harmony, so that bridge scores nothing. Look for <b>nice number pairs</b> like 2 : 1, 3 : 2 or 4 : 3.`,
      frames:[{b:[],o:{hand:7}},{b:[{pos:7,c:cl[1],drop:1}],o:{dead:['0-7','7-12'],tags:[{pos:7,c:'var(--rose)',txt:'no harmony',x:1}]},snd:thud}]},
-    {t:'Quick trick: spot a harmony',say:`Add the harmony’s two numbers: <b>3 : 2</b> → 3 + 2 = <b>5</b>. A piece of <b>15</b> divides by 5 (15 ÷ 5 = 3), so it can split 3 : 2 → <b>9 | 6</b>.`,n:15,
-     frames:[{b:[],o:{tags:[{pos:7.5,c:'var(--fif)',txt:'15 ÷ (3 + 2) = 3'}]}},{b:[],o:{hand:9,tags:[{pos:7.5,c:'var(--fif)',txt:'3 × 3 = 9 · 3 × 2 = 6'}]}},
-             {b:[{pos:9,c:cl[0],drop:1}],o:{lit:{'0-9':'var(--fif)','9-15':'var(--fif)'},tags:[{pos:9,c:'var(--fif)',txt:'3:2 Fifth'}],pts:[{pos:9,c:'var(--fif)',txt:'+4'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1.5),.25,.18)}}}],
-     tip:`<div class="tipbox" style="margin-top:6px"><ol style="font-size:13.5px"><li>Small sums (2 : 1 → 3) fit almost anywhere. Big sums (9 : 8 → 17) are rare, so they score more.</li><li>No match? That cut makes no harmony.</li></ol></div>`},
+    {t:'Quick trick: spot a harmony',say:`Can this string of <b>15</b> make a <b>3 : 2</b> harmony? Let’s find out in three quick steps!`,n:15,gap:1500,
+     cards:[['1','Add the numbers','3 + 2 = <b>5</b>'],['2','Share the string','15 ÷ 5 = <b>3</b>'],['3','Count the parts','<b>9</b> | <b>6</b>']],
+     frames:[{card:0,b:[],o:{tags:[{pos:7.5,c:'var(--fif)',txt:'3 : 2 → 5 parts'}]}},
+             {card:1,b:[],o:{parts:{u:3},tags:[{pos:7.5,c:'var(--fif)',txt:'5 parts of 3'}]}},
+             {card:2,b:[],o:{parts:{u:3,cols:['var(--fif)','var(--fif)','var(--fif)','var(--fou)','var(--fou)']},hand:9,tags:[{pos:4.5,c:'var(--fif)',txt:'3 parts = 9'},{pos:12,c:'var(--fou)',txt:'2 parts = 6'}]}},
+             {card:2,b:[{pos:9,c:cl[0],drop:1}],o:{lit:{'0-9':'var(--fif)','9-15':'var(--fif)'},tags:[{pos:9,c:'var(--fif)',txt:'3:2 Fifth'}],pts:[{pos:9,c:'var(--fif)',txt:'+4'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1.5),.25,.18)}}}],
+     tip:`<div class="tsticker"><span class="ti" aria-hidden="true">💡</span><span><b>Small sums</b> like 2 : 1 (→ 3) fit almost anywhere. <b>Big sums</b> like 9 : 8 (→ 17) are rare, so they score more!</span></div>`},
     {t:'Take turns like a snake',say:`<b style="color:${cl[0]}">${nm[0]}</b> starts with one bridge. After that, everyone places <b>two in a row</b>.`,turns:true},
     ...(both?[{t:'Chord Collector: keep your points',say:`In <b style="color:var(--oct)">Chord Collector</b> you score the moment you place, and <b>nobody can take your points away</b>. Collect as many harmonies as you can!`,
      frames:[{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},pts:[{pos:8,c:cl[0],txt:'+2'}]}},
-             {b:[{pos:8,c:cl[0]},{pos:4,c:cl[1],drop:1}],o:{lit:{'0-4':'var(--uni)','4-8':'var(--uni)'},tags:[{pos:4,c:'var(--uni)',txt:'= Equal halves'}],pts:[{pos:4,c:'var(--uni)',txt:'+1'},{pos:10,c:cl[0],txt:'+2 stays!'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1),.05,.16)}}}]},{t:'Chord Breaker: watch out!',say:`In <b style="color:var(--rose)">Chord Breaker</b> nothing counts until the end. <b style="color:${cl[1]}">${nm[1]}</b> cuts the <b>4</b> into <b>1</b> and <b>3</b>. Now ${nm[0]}’s bridge touches 8 and 1, so that chord <b>breaks</b>, and ${nm[1]}’s new bridge sings 3 : 1!`,
-     frames:[{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1'}]}},
-             {b:[{pos:8,c:cl[0]},{pos:9,c:cl[1],drop:1}],o:{dead:['0-8'],lit:{'8-9':'var(--tw)','9-12':'var(--tw)'},tags:[{pos:7,c:'var(--rose)',txt:'✕ broken',x:1},{pos:10.5,c:'var(--tw)',txt:'3:1'}]},snd:()=>{thud();tourT.push(setTimeout(()=>{if(audio(true)){note(f(1),0,.2);note(f(3),.25,.18)}},600))}}]}]:[brk?{t:'Chord Breaker: watch out!',say:`In <b style="color:var(--rose)">Chord Breaker</b> nothing counts until the end. <b style="color:${cl[1]}">${nm[1]}</b> cuts the <b>4</b> into <b>1</b> and <b>3</b>. Now ${nm[0]}’s bridge touches 8 and 1, so that chord <b>breaks</b>, and ${nm[1]}’s new bridge sings 3 : 1!`,
-     frames:[{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1'}]}},
-             {b:[{pos:8,c:cl[0]},{pos:9,c:cl[1],drop:1}],o:{dead:['0-8'],lit:{'8-9':'var(--tw)','9-12':'var(--tw)'},tags:[{pos:7,c:'var(--rose)',txt:'✕ broken',x:1},{pos:10.5,c:'var(--tw)',txt:'3:1'}]},snd:()=>{thud();tourT.push(setTimeout(()=>{if(audio(true)){note(f(1),0,.2);note(f(3),.25,.18)}},600))}}]}:{t:'Chord Collector: keep your points',say:`In <b style="color:var(--oct)">Chord Collector</b> you score the moment you place, and <b>nobody can take your points away</b>. Collect as many harmonies as you can!`,
+             {b:[{pos:8,c:cl[0]},{pos:4,c:cl[1],drop:1}],o:{lit:{'0-4':'var(--uni)','4-8':'var(--uni)'},tags:[{pos:4,c:'var(--uni)',txt:'= Equal halves'}],pts:[{pos:4,c:'var(--uni)',txt:'+1'},{pos:10,c:cl[0],txt:'+2 stays!'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1),.05,.16)}}}]},{t:'Chord Breaker: watch out!',say:`In <b style="color:var(--rose)">Chord Breaker</b>, points are only counted at the very <b>end</b>, so any harmony can still be <b>broken</b>! Cut a piece next to a rival’s bridge to break their chord, and keep your own chords safe.`,
+     frames:[{cap:`<b style="color:${cl[0]}">${nm[0]}</b>’s bridge rings a 2 : 1 harmony…`,b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1'}]}},
+             {cap:`…until <b style="color:${cl[1]}">${nm[1]}</b> cuts the 4 into 1 | 3. ${nm[0]}’s chord <b style="color:var(--rose)">breaks ✕</b> and ${nm[1]}’s new bridge rings 3 : 1!`,b:[{pos:8,c:cl[0]},{pos:9,c:cl[1],drop:1}],o:{dead:['0-8'],lit:{'8-9':'var(--tw)','9-12':'var(--tw)'},tags:[{pos:7,c:'var(--rose)',txt:'✕ broken',x:1},{pos:10.5,c:'var(--tw)',txt:'3:1'}]},snd:()=>{thud();tourT.push(setTimeout(()=>{if(audio(true)){note(f(1),0,.2);note(f(3),.25,.18)}},600))}}]}]:[brk?{t:'Chord Breaker: watch out!',say:`In <b style="color:var(--rose)">Chord Breaker</b>, points are only counted at the very <b>end</b>, so any harmony can still be <b>broken</b>! Cut a piece next to a rival’s bridge to break their chord, and keep your own chords safe.`,
+     frames:[{cap:`<b style="color:${cl[0]}">${nm[0]}</b>’s bridge rings a 2 : 1 harmony…`,b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},tags:[{pos:8,c:gold,txt:'2:1'}]}},
+             {cap:`…until <b style="color:${cl[1]}">${nm[1]}</b> cuts the 4 into 1 | 3. ${nm[0]}’s chord <b style="color:var(--rose)">breaks ✕</b> and ${nm[1]}’s new bridge rings 3 : 1!`,b:[{pos:8,c:cl[0]},{pos:9,c:cl[1],drop:1}],o:{dead:['0-8'],lit:{'8-9':'var(--tw)','9-12':'var(--tw)'},tags:[{pos:7,c:'var(--rose)',txt:'✕ broken',x:1},{pos:10.5,c:'var(--tw)',txt:'3:1'}]},snd:()=>{thud();tourT.push(setTimeout(()=>{if(audio(true)){note(f(1),0,.2);note(f(3),.25,.18)}},600))}}]}:{t:'Chord Collector: keep your points',say:`In <b style="color:var(--oct)">Chord Collector</b> you score the moment you place, and <b>nobody can take your points away</b>. Collect as many harmonies as you can!`,
      frames:[{b:[{pos:8,c:cl[0]}],o:{lit:{'0-8':gold,'8-12':gold},pts:[{pos:8,c:cl[0],txt:'+2'}]}},
              {b:[{pos:8,c:cl[0]},{pos:4,c:cl[1],drop:1}],o:{lit:{'0-4':'var(--uni)','4-8':'var(--uni)'},tags:[{pos:4,c:'var(--uni)',txt:'= Equal halves'}],pts:[{pos:4,c:'var(--uni)',txt:'+1'},{pos:10,c:cl[0],txt:'+2 stays!'}]},snd:()=>{if(audio(true)){note(f(1),0,.2);note(f(1),.05,.16)}}}]}]),
-    {t:'Most points wins!',say:`Rarer harmonies score more. When the last bridge is placed, everyone’s harmonies play as a <b>song</b>. Ready?`,
+    {t:'Most points wins!',say:`Rarer harmonies score more. When the last bridge is placed, everyone’s harmonies play as its own unique <b>song</b>. Ready?`,
      frames:[{b:[{pos:4,c:cl[1]},{pos:8,c:cl[0]},{pos:10,c:cl[1]}],o:{}},{b:[{pos:4,c:cl[1]},{pos:8,c:cl[0]},{pos:10,c:cl[1]}],o:{lit:{'0-4':'var(--fif)','4-8':'var(--fou)','8-10':'var(--M6)','10-12':'var(--uni)'},pts:[{pos:6,c:'var(--star)',txt:'♪ ♫ ♪'}]},snd:()=>{if(audio(true))[1,1.25,1.5,2].forEach((x,i)=>note(f(x),i*.18,.16))}}]}]}}
 function showTour(k,from){stopTour();if(from!==undefined)tourFrom=from;const {steps,cl,nm}=tourSteps();k=Math.max(0,Math.min(steps.length-1,k||0));const st=steps[k],last=k===steps.length-1;
   const stage=st.turns?`<div class="tturns">${[[0],[1,1],[0,0],[1,1],[0]].map(g=>`<span class="tgrp">${g.map(w=>`<i style="--bc:${cl[w]}">${esc(initialOf(nm.map(x=>x.replace(/&amp;/g,'&')),w))}</i>`).join('')}</span>`).join('')}</div>`
-    :`<div id="tourMini">${miniHTML(st.n||12,st.frames[0].b,st.frames[0].o)}</div>${st.tip||''}`;
+    :`<div id="tourMini">${miniHTML(st.n||12,st.frames[0].b,st.frames[0].o)}</div>${st.cards?`<div class="tcards">${st.cards.map(([n,l,m],i)=>`<div class="tcard${i<=(st.frames[0].card??-1)?' on':''}"><span class="tn">${n}</span><span class="tl2">${l}</span><span class="tm">${m}</span></div>`).join('')}</div>`:''}${st.frames.some(fr=>fr.cap)?`<p class="tcap" id="tourCap">${st.frames[0].cap||''}</p>`:''}${st.tip||''}`;
   openModal(`<div class="tour"><div class="tstep">Step ${k+1} of ${steps.length}</div><h2 id="ovTitle">${st.t}</h2><p class="tsay">${st.say}</p>${stage}
     <div class="tdots">${steps.map((_,i)=>`<span class="${i===k?'on':''}"></span>`).join('')}</div>
     <div class="row" style="margin-top:12px;gap:10px">${k?'<button class="ghostbtn" id="tBack">◀ Back</button>':''}<button class="ghostbtn" id="tAgain">↻ Again</button><button class="primary" id="tNext">${last?'Let’s play!':'Next ▶'}</button></div></div>`,()=>{
     $('tNext').onclick=()=>{if(last){stopTour();closeModal();if(tourFrom==='menu'){tourFrom=null;wstep=1;show('setup')}}else showTour(k+1)};$('tNext').focus();
     if($('tBack'))$('tBack').onclick=()=>showTour(k-1);$('tAgain').onclick=()=>showTour(k);
     if(st.turns){const is=[...document.querySelectorAll('.tturns i')];is.forEach((x,i)=>tourT.push(setTimeout(()=>{is.forEach(y=>y.classList.remove('on'));x.classList.add('on');if(audio(true)){startSound();note(homeHz()*(i%2?1.5:1),0,.12)}},400+i*550)));return}
-    st.frames.forEach((fr,i)=>{if(!i)return;tourT.push(setTimeout(()=>{const m=$('tourMini');if(!m)return;m.innerHTML=miniHTML(st.n||12,fr.b,fr.o);if(fr.snd){startSound();fr.snd()}},300+i*900))});
+    st.frames.forEach((fr,i)=>{if(!i)return;tourT.push(setTimeout(()=>{const m=$('tourMini');if(!m)return;m.innerHTML=miniHTML(st.n||12,fr.b,fr.o);if(fr.card!=null)document.querySelectorAll('.tcard').forEach((c,j)=>c.classList.toggle('on',j<=fr.card));const cp=$('tourCap');if(cp&&fr.cap){cp.innerHTML=fr.cap;cp.style.animation='none';void cp.offsetWidth;cp.style.animation=''}if(fr.snd){startSound();fr.snd()}},300+i*(st.gap||900)))});
   })}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-tour]')){ev.preventDefault();showTour(0,null)}});
 /* the play style, always on screen during a game (tap it for the settings) */

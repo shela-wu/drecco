@@ -110,7 +110,8 @@ in Chord Breaker, only the chords still ringing at the end. Press **Skip** to go
 
 - Mouse: hover or click the string. Keyboard: click the string, then use **← →** to choose a mark,
   **Enter** to place, **Esc** to cancel.
-- **Preview**: *Off* (reckon in your head), *Split*, or *Split + points*. Switching **Kid
+- **Preview**: *Off* (reckon in your head), *Split*, or *Split + points*. Every match starts on
+  *Split + points*, and a note points this out; pick *Split* or *Off* for more of a mental-math challenge. Switching **Kid
   friendly** on also turns on the full preview. It's on by default; switch it off to read the lore in
   its grown-up form.
 - During play, a **★ Chord Collector** or **⚡ Chord Breaker** badge sits at the start of the header line. Tap it,
