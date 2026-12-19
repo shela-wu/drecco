@@ -6,12 +6,12 @@
 <header><h1>Target Draft <small>Territory</small></h1><div class="header-actions"><button id="setup-toggle">Setup / New game</button></div></header>
 <section id="settings" class="settings" hidden><div class="fields">
 <label>Board<select id="size-input"><option value="8">8 × 8</option><option value="10">10 × 10</option></select></label>
-<label>Target<input id="target-input" type="number" min="2" max="200" value="200"></label><label>Minimum<input id="min-input" type="number" min="2" max="10" value="2"></label><label>Maximum<input id="max-input" type="number" min="2" max="10" value="10"></label>
+<label>Target<input id="target-input" type="number" min="-10000" max="10000" step="1" value="120"></label><label>Minimum<input id="min-input" type="number" min="-100" max="100" step="1" value="2"></label><label>Maximum<input id="max-input" type="number" min="-100" max="100" step="1" value="8"></label>
 <label>Arithmetic<select id="scoring-input"><option value="manual">Choose your pair</option><option value="auto">Easy — automatic pair</option></select></label>
 <label>Opening order<select id="opening-input"><option value="balanced">P1 → P2 → P2, then alternate</option><option value="alternate">Alternate from the start</option></select></label>
 <label>Opponent<select id="mode-input"><option value="ai">Computer — you start</option><option value="ai-first">Computer — you go second</option><option value="local" selected>Local two-player</option></select></label><button id="start" class="primary">Start match</button>
 </div><p id="setup-error" class="error"></p></section>
-<div class="layout"><section class="board-panel"><div class="targetline"><div><span class="eyebrow">TARGET </span><span id="target" class="target">200</span></div><div><div id="turn" class="turn" role="status" aria-live="polite"></div><div id="mode" class="muted"></div></div></div>
+<div class="layout"><section class="board-panel"><div class="targetline"><div><span class="eyebrow">TARGET </span><span id="target" class="target">120</span></div><div><div id="turn" class="turn" role="status" aria-live="polite"></div><div id="mode" class="muted"></div></div></div>
 <h2 id="board-label">Choose a starting card</h2><div id="pool" class="board" aria-label="Public number board"></div><div class="legend"><span class="p1-label">■ P1 territory</span><span class="p2-label">■ P2 territory</span><span>Outlined cards: your available edge</span></div>
 <div class="controls"><button id="pick" class="primary" disabled>Take selected card</button><button id="pass">Pass</button><button id="undo">Undo turn</button><button id="rematch">Play again</button></div>
 </section><aside class="sidebar" aria-label="Scores and history"><div id="players"></div><section id="composer" class="composer"><h2>Your arithmetic</h2><div id="pair-note" class="pair-note"></div><div id="draft-hand" class="hand"></div><div class="controls"><button id="addition">Addition only</button></div><div id="preview" class="preview" aria-live="polite"></div></section><div id="status" class="status" aria-live="polite"></div><div class="history-section"><h2>Pick history</h2><ol id="history" class="history"></ol></div></aside></div>
@@ -87,17 +87,20 @@ const api={workerSource,EXAMPLE,DEFAULT,SUITS,parse,initial,deal,label,combinati
 </script><script>
 (function installTerritory(root){'use strict';
 const B=typeof module!=='undefined'&&module.exports?require('./engine.js'):root.TargetDraft;
-function initial(ranks,target=200,options={}){
- const s=B.initial(ranks,target,1),columns=options.columns??Math.sqrt(ranks.length);
+function initial(ranks,target=120,options={}){
+ if(!Array.isArray(ranks))throw Error('Provide a square board of integer cards.');
+ const columns=options.columns??Math.sqrt(ranks.length);
  if(!Number.isInteger(columns)||columns<2||columns>10||columns*columns!==ranks.length)throw Error('Use a square board, 2–10 cells per side.');
- if(s.cards.some(c=>c.rank==='A'))throw Error('Territory cards use numbers 2–10.');
+ if(!Number.isInteger(target)||target< -10000||target>10000)throw Error('Target must be an integer from -10000 to 10000.');
+ const cards=ranks.map((c,id)=>({id,rank:typeof c==='object'&&c!==null?c.rank:c,suit:null}));
+ if(cards.some(c=>!Number.isInteger(c.rank)||c.rank< -100||c.rank>100))throw Error('Cards must be integers from -100 to 100; zero is allowed.');
  if(options.scoring&&!['manual','auto'].includes(options.scoring))throw Error('Unknown scoring mode.');
  if(options.opening&&!['balanced','alternate'].includes(options.opening))throw Error('Unknown opening order.');
- return {...s,variant:'territory',rules:'territory-v1',columns,scoring:options.scoring||'manual',opening:options.opening||'balanced',pairs:[[],[]],ply:0,passes:0};
+ return {cards,target,multiply:true,multiplications:1,hands:[[],[]],turn:0,winner:null,reason:'',log:[],variant:'territory',rules:'territory-v2-signed',columns,scoring:options.scoring||'manual',opening:options.opening||'balanced',pairs:[[],[]],ply:0,passes:0};
 }
-function grid(size=8,target=200,min=2,max=10,options={},rng=Math.random){
+function grid(size=8,target=120,min=2,max=8,options={},rng=Math.random){
  if(!Number.isInteger(size)||size<2||size>10)throw Error('Grid size must be 2–10.');
- if(!Number.isInteger(min)||!Number.isInteger(max)||min<2||max>10||min>max)throw Error('Use a number range within 2–10.');
+ if(!Number.isInteger(min)||!Number.isInteger(max)||min< -100||max>100||min>max)throw Error('Use integer bounds from -100 to 100, with minimum ≤ maximum.');
  return {...initial(Array.from({length:size*size},()=>min+Math.floor(rng()*(max-min+1))),target,{...options,columns:size}),rankRange:{min,max}};
 }
 const available=B.available;
@@ -109,11 +112,22 @@ function scoreCards(cards,target,pair=[]){
  if(!Array.isArray(pair)||(pair.length!==0&&pair.length!==2)||new Set(pair).size!==pair.length||pair.some(id=>!cards.some(c=>c.id===id)))throw Error('Select two distinct owned cards, or use addition only.');
  const paired=pair.map(id=>cards.find(c=>c.id===id)),rest=cards.filter(c=>!pair.includes(c.id));
  const total=rest.reduce((n,c)=>n+c.rank,0)+(paired.length?paired[0].rank*paired[1].rank:0);
- const terms=paired.length?['('+paired[0].rank+' × '+paired[1].rank+')']:[];
- return {total,distance:Math.abs(target-total),pair:pair.slice(),expression:terms.concat(rest.map(c=>String(c.rank))).join(' + ')||'0'};
+ const label=c=>c.rank<0?'('+c.rank+')':String(c.rank);
+ const terms=paired.length?['('+label(paired[0])+' × '+label(paired[1])+')']:[];
+ return {total,distance:Math.abs(target-total),pair:pair.slice(),expression:terms.concat(rest.map(label)).join(' + ')||'0'};
 }
 function best(s,p){return scoreCards(s.hands[p],s.target,s.pairs[p]);}
-function pairFor(cards,target,preferred=[]){return B.best({hands:[cards],target,multiplications:1},0).pair||[];}
+// Exhaust all zero/one-pair expressions. Positive-only pruning is invalid
+// for signed cards: (-2)*(-3) can turn a negative sum into a positive total.
+function optimal(cards,target){
+ const sum=cards.reduce((n,c)=>n+c.rank,0);let total=sum,pair=[],distance=Math.abs(target-sum);
+ for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
+  const v=sum+cards[i].rank*cards[j].rank-cards[i].rank-cards[j].rank,d=Math.abs(target-v);
+  if(d<distance||(d===distance&&v<total)){total=v;distance=d;pair=[cards[i].id,cards[j].id];}
+ }
+ return scoreCards(cards,target,pair);
+}
+function pairFor(cards,target){return optimal(cards,target).pair;}
 function possiblePairs(cards){const pairs=[[]],seen=new Set();for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){const k=[cards[i].rank,cards[j].rank].sort((a,b)=>a-b).join(',');if(!seen.has(k)){seen.add(k);pairs.push([cards[i].id,cards[j].id]);}}return pairs;}
 function actions(s){if(s.winner!==null)return [];return legal(s).map(c=>({type:'pick',id:c.id})).concat({type:'pass'});}
 function finish(s,reason){const a=best(s,0).distance,b=best(s,1).distance;return {...s,winner:a===b?'draw':a<b?0:1,reason:reason+(a===b?' Equal distance: draw.':' Closest total wins.')};}
@@ -124,7 +138,7 @@ function act(s,a){
  let c=null;if(a.type==='pick'){c=legal(s).find(c=>c.id===a.id);if(!c)throw Error('Choose a card on your territory edge.');z.hands[p].push(c);z.passes=0;}else z.passes=s.log.at(-1)?.action==='pass'&&s.log.at(-1).player!==p?s.passes+1:1;
  z.pairs[p]=s.scoring==='auto'?pairFor(z.hands[p],s.target):(a.pair===undefined?s.pairs[p].slice():a.pair.slice());
  const score=best(z,p);z.log.push({player:p,action:a.type,card:c,total:score.total,expression:score.expression,pair:z.pairs[p].slice(),restarted:c&&restarting(s,p)});
- if(score.distance===0){z.winner=p;z.reason='Exact target reached.';return z;}
+ if(z.hands[p].length>0&&score.distance===0){z.winner=p;z.reason='Exact target reached.';return z;}
  if(!available(z).length)return finish(z,'Board exhausted.');
  if(z.passes>=2)return finish(z,'Both players passed consecutively.');
  // One opening compensation only: P1, P2, P2, P1, P2, P1…
@@ -147,7 +161,7 @@ function choose(s,budget=350){
  return {...selected,nodes,depth:complete?2:1,solved:false};
 }
 function workerSource(){return B.workerSource()+'\n('+installTerritory.toString()+')(self);self.onmessage=function(e){try{self.postMessage({answer:self.TerritoryDraft.choose(e.data.state,e.data.budget)});}catch(error){self.postMessage({error:String(error)});}};';}
-const api={initial,grid,available,neighbors,frontier,legal,restarting,scoreCards,best,possiblePairs,actions,act,rematch,choose,workerSource};
+const api={initial,grid,available,neighbors,frontier,legal,restarting,scoreCards,best,optimal,possiblePairs,actions,act,rematch,choose,workerSource};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.TerritoryDraft=api;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -160,11 +174,11 @@ const who=p=>isAI()?(p===human()?'You':'Computer'):'Player '+(p+1);
 function cancel(){epoch++;if(worker)worker.terminate();worker=null;if(workerURL)URL.revokeObjectURL(workerURL);workerURL=null;busy=false;}
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function draftCards(){return state.hands[state.turn].concat(selected===null?[]:[state.cards[selected]]);}
-function draftScore(){const cards=draftCards();return state.scoring==='auto'?TargetDraft.best({hands:[cards],target:state.target,multiplications:1},0):T.scoreCards(cards,state.target,draftPair);}
+function draftScore(){const cards=draftCards();return state.scoring==='auto'?T.optimal(cards,state.target):T.scoreCards(cards,state.target,draftPair);}
 function render(){
  const active=canAct(),finished=state.winner!==null,legal=new Set(T.legal(state).map(c=>c.id));
  $('#target').textContent=state.target;$('#turn').textContent=finished?(state.winner==='draw'?'Draw':who(state.winner)+(state.winner===human()&&isAI()?' win!':' wins!')):busy?'Computer is thinking…':who(state.turn)+" — P"+(state.turn+1);
- $('#mode').textContent=T.available(state).length+' cards left · '+(state.scoring==='manual'?'Choose up to one × pair':'Automatic pair')+' · '+(state.opening==='balanced'?'P1 → P2 → P2, then alternate':'Alternating turns');
+ $('#mode').textContent=T.available(state).length+' cards left';
  $('#board-label').textContent=finished?'Match finished':!state.hands[state.turn].length?'Choose any starting card':T.restarting(state)?'No available edge — choose a new starting card':'Expand from any edge of your territory (including diagonals)';
  $('#pool').setAttribute('style','--cols:'+state.columns);$('#pool').replaceChildren();
  const owners=new Map(state.hands.flatMap((h,p)=>h.map(c=>[c.id,p])));
@@ -175,7 +189,7 @@ function render(){
  if(manual)for(const c of draftCards()){const b=node('button','chip'+(draftPair.includes(c.id)?' in-pair':'')+(c.id===selected?' pending-chip':''),String(c.rank)+(c.id===selected?' +':''));b.disabled=!active;b.setAttribute('aria-label','Multiply card '+(c.id+1)+', number '+c.rank);b.setAttribute('aria-pressed',String(draftPair.includes(c.id)));b.onclick=()=>{if(draftPair.includes(c.id))draftPair=draftPair.filter(id=>id!==c.id);else draftPair=draftPair.length>=2?[c.id]:draftPair.concat(c.id);notice='';render();};$('#draft-hand').append(b);}
  const validPair=!manual||draftPair.length!==1;$('#pick').disabled=!active||selected===null||!validPair;$('#pass').disabled=!active||!validPair||draftPair.includes(selected);$('#undo').disabled=!undoStack.length;
  if(finished)$('#preview').textContent=state.reason;else if(!active)$('#preview').textContent='Waiting for '+who(state.turn)+'.';else if(!validPair)$('#preview').textContent='Choose a second card to complete the multiplication.';else{const b=draftScore();$('#preview').textContent=(selected!==null?'Take '+state.cards[selected].rank+': ':'Current choice: ')+b.expression+' = '+b.total+' · '+b.distance+' away';}
- $('#status').textContent=notice||(finished?state.reason:state.passes?'Last action: Pass. Another player passing now ends the match.':'');
+ $('#status').textContent=notice||(finished?state.reason:state.passes?(state.log.at(-1)?.player===state.turn?'Last action: Pass.':'Last action: Pass. Passing now ends the match.'):'');
  $('#history').replaceChildren();for(const item of state.log){$('#history').append(node('li','', 'P'+(item.player+1)+(item.action==='pass'?' passes':' takes '+item.card.rank)+(item.restarted?' (new area)':'')+' → '+item.expression+' = '+item.total));}$('#history').scrollTop=$('#history').scrollHeight;
 }
 function resetDraft(){selected=null;draftPair=state.pairs[state.turn].slice();}
@@ -195,7 +209,7 @@ $('#addition').onclick=()=>{draftPair=[];render();};
 $('#undo').onclick=()=>{if(!undoStack.length)return;cancel();state=undoStack.pop();resetDraft();notice='Restored the position before your last turn.';render();};
 $('#rematch').onclick=()=>reset(T.rematch(state));
 $('#setup-toggle').onclick=()=>{$('#settings').hidden=!$('#settings').hidden;};
-$('#start').onclick=()=>{try{const next=T.grid(Number($('#size-input').value),Number($('#target-input').value),Number($('#min-input').value),Number($('#max-input').value),{scoring:$('#scoring-input').value,opening:$('#opening-input').value});reset(next,$('#mode-input').value);$('#settings').hidden=true;$('#setup-error').textContent='';}catch(error){$('#setup-error').textContent=error.message;}};
+$('#start').onclick=()=>{try{if(['#target-input','#min-input','#max-input'].some(q=>String($(q).value).trim()===''))throw Error('Enter a target and both number bounds; zero is allowed.');const next=T.grid(Number($('#size-input').value),Number($('#target-input').value),Number($('#min-input').value),Number($('#max-input').value),{scoring:$('#scoring-input').value,opening:$('#opening-input').value});reset(next,$('#mode-input').value);$('#settings').hidden=true;$('#setup-error').textContent='';}catch(error){$('#setup-error').textContent=error.message;}};
 reset(state);
 
 </script></body></html>

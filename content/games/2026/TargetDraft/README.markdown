@@ -1,6 +1,6 @@
 # Target Draft — Territory: maintenance
 
-Release: 2026-12-08. Author/team: Zonghao Xu. Entry: iframe.html.
+Local revision: 2026-12-16; signed cards and targets; default numbers 2–8, target 120. Author/team: Zonghao Xu. Entry: iframe.html.
 Open directly in a modern browser, or serve as static files. No installation,
 backend, account, network fetch, CDN, sound or keyboard listener. Source
 JavaScript and CSS are readable inline in iframe.html; this is built output.
@@ -16,8 +16,8 @@ permissions, persistent storage or cross-frame communication are required.
 
 | Function | Inputs | Output/purpose | Side effects |
 |---|---|---|---|
-| initial | ranks/cards, target, options | Immutable initial square-board match; rejects Aces/invalid modes | Throws on invalid inputs |
-| grid | size,target,min,max,options,RNG | Public random layout and match, default 8/200/2/10 | Consumes RNG |
+| initial | ranks/cards, target, options | Initial square match; integer cards -100..100, target -10000..10000; rejects Aces/invalid modes | Throws on invalid inputs |
+| grid | size,target,min,max,options,RNG | Public random layout and match, default 8/120/2/8 | Consumes RNG |
 | available | state | Untaken card objects | None |
 | neighbors | state,cell ID | Eight-neighbor IDs within board | None |
 | frontier | state,player | Untaken cells next to any owned cell | None |
@@ -25,6 +25,7 @@ permissions, persistent storage or cross-frame communication are required.
 | restarting | state,player | Whether a nonempty territory needs a new area | None |
 | scoreCards | cards,target,pair IDs | Total,expression,distance; all cards counted once | Throws for incomplete, duplicate or unowned pair |
 | best | state,player | Score of the submitted expression, not a replacement pairing | None |
+| optimal | cards,target | Exact closest zero/one-pair expression, with ties choosing lower total | Enumerates all card pairs; no positive-only pruning |
 | possiblePairs | cards | Zero-pair and distinct value-pair candidates | None |
 | actions | state | Legal picks plus Pass; empty if finished | None |
 | act | state,action | New match, scoring, log and end checks; preserves input | Throws on illegal action |
@@ -33,8 +34,9 @@ permissions, persistent storage or cross-frame communication are required.
 | workerSource | none | Standalone Blob Worker source | Returns text; no network imports |
 
 TargetDraft is the shared arithmetic library bundled before TerritoryDraft.
-Territory uses its card initialization, available-card lookup and single-pair
-solver for the optional Easy mode and computer. Legacy shared functions do
+Territory uses its available-card lookup. Territory has its own signed-card
+initialization and exact single-pair solver for Easy mode, previews and computer.
+The positive-only arithmetic pruning in the legacy library is not used. Legacy functions do
 not enable Freeze/Ban/Thaw in this entry. No legacy game UI is shipped.
 
 The computer scores distance advantage and frontier size, considers a reply,
@@ -64,7 +66,12 @@ Rule and generated-HTML DOM checks cover edge/restart rules, manual pairing,
 Pass, extra opening action, immutable states, rematch, offline Worker payload,
 computer replies and stale-result cancellation. Release validation also checks
 the extracted ZIP, front matter, resource paths and shipped entry.
-These checks do not replace a rendered browser/production-site acceptance test.
-The current Territory release has not had a fresh rendered-browser visual
-check; earlier Basic-version screenshots are not evidence for this version.
-The maintainer should check the 1280×960 iframe and popup when integrating.
+On December 16, the built game was exercised in an actual browser over local
+HTTP: opening order, territory restrictions, manual pair submission, Undo, Pass,
+rematch, signed setup, zero-target victory, invalid input, and computer play in
+both seats. The local website-frame and 390-pixel mobile previews were inspected.
+The standalone game reported no captured console warnings or errors. A separate
+preview-host console reported a MutationObserver error with no source URL; this
+has not been attributed to the game (which contains no MutationObserver calls).
+These checks do not certify production deployment or game balance. The maintainer
+should confirm the final site iframe and popup after integration.

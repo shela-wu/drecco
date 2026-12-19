@@ -6,45 +6,65 @@ team="Zonghao Xu"
 thumbnail="thumbnail.png"
 +++
 
-Two players claim numbers from a public grid, expand their territories, and
-choose an arithmetic expression to reach a shared target.
+Claim numbers, expand your territory and combine your collection to reach the target.
+All board numbers and both players' collections are public.
 
-## Rules
+## Start a game
 
-1. Default: an 8×8 board, numbers 2–10, target 200. All numbers and both
-   collections are visible. The random layout is fixed before the first move.
-2. Choose any first card. Afterwards, choose a remaining card next to ANY
-   cell in your own territory, including diagonals. Taken cells stay marked
-   as territory. If none of your territory touches a remaining card, start
-   a new area anywhere. Opponent-owned cells cannot be taken.
-3. Every collected number counts. Choose zero or ONE pair of cards to
-   multiply and add all other cards. For example, 2×3 + 4 = 10. No chained
-   products or second pair. You may change the pair on your own turn.
-4. Select a board card, choose your two multiplication cards in Your
-   arithmetic (or Addition only), then confirm Take selected card. Pair
-   changes are committed with Take or Pass. One selected multiplication
-   card is incomplete and cannot be submitted.
-5. Reach the target exactly to win immediately. Overshooting is allowed.
-   Either player may Pass. Consecutive Pass actions by different players
-   end the game; compare absolute distance to the target, with ties drawn.
-   Taking a card resets the Pass sequence. Exhaustion uses the same comparison.
-6. Default opening: P1, P2, P2, then P1, P2, P1, P2… . This gives P2 one
-   extra opening move; it is not a guarantee of balanced play. Two Pass
-   actions by the same player during that opening do not end the game.
+The default game is local two-player on an 8×8 grid, with numbers from 2 to 8
+and a target of 120. The layout is randomized once at the start and stays fixed.
+The opening order is P1, P2, P2, then P1, P2, P1, P2, and so on.
+P2's extra opening turn is compensation, not a guarantee of equal winning chances.
+
+## Take a turn
+
+1. Select a number on the board. Your first pick may be anywhere. Later picks
+   must touch any cell you already own, horizontally, vertically or diagonally.
+   If no remaining number touches your territory, you may start a new area anywhere.
+   You cannot take an opponent's cell. Claimed cells remain part of your territory.
+2. In **Your arithmetic**, either use **Addition only** or select exactly two
+   cards to multiply. The selected board number appears with a + marker and may
+   be one of those two cards. Every other collected number is added.
+3. Click **Take selected card** to commit your pick and expression.
+
+There is at most ONE multiplication pair: 2×3 + 4 = 10 is allowed;
+2×3×4 and 2×3 + 4×5 are not. Every collected card must count exactly once.
+You may choose a different pair on each of your turns; cards are never discarded.
+Selecting only one multiplication card is incomplete and disables Take and Pass.
+
+You may instead **Pass** without taking a card. You may still change your pair,
+but it must use cards you already own. Clear a pending card from the pair before
+passing. Pair changes take effect only when you commit Take or Pass.
+
+## Win or end the game
+
+- A committed expression that equals the target wins immediately. You need at
+  least one collected card: an empty collection does not win at target 0.
+  Taking a zero card at target 0 can win.
+- Going above the target is allowed. Distance is the absolute difference:
+  at target 120, totals 115 and 125 are both 5 away.
+- If both players Pass consecutively, or the board runs out, compare their
+  last committed totals. The smaller distance wins; equal distance is a draw.
+  Taking a card resets the Pass sequence. Two Pass actions by P2 during the
+  double opening turn do not count as both players passing.
 
 ## Settings and controls
 
-Default mode is local two-player. Setup / New game also offers a computer
-opponent in either seat, 8×8 or 10×10, target 2–200, a number range within
-2–10, ordinary alternating turns, and an optional automatic-pair Easy mode.
-The normal mode asks the player to choose their pair. There are no hints,
-freezing, bans, hidden hands or betting.
+**Setup / New game** offers an 8×8 or 10×10 board, local play or a computer in
+either seat, the default opening or ordinary alternating turns, and manual
+arithmetic or **Easy — automatic pair**. Easy mode automatically chooses the
+closest expression after each action; manual mode uses the pair you submit.
 
-Undo turn restores the previous human decision and any computer responses;
-in local mode it undoes one action. Play again keeps the same board and
-settings. Start match creates a new public layout.
+Card bounds are integers from -100 to 100, with minimum ≤ maximum. The range
+includes both endpoints and may contain negatives and zero. Each cell is sampled
+independently, so numbers may repeat; a particular number need not appear.
+The target may be any integer from -10000 to 10000. The number 1 is always 1,
+not an Ace. For example, (-4)×3 + 1 = -11 and (-4)×(-3) = 12.
+These are supported input limits, not recommendations for balanced games.
 
-The computer uses a bounded heuristic search, not guaranteed optimal play.
-Opening fairness has not been established. Eight-neighbor adjacency,
-one-time opening compensation and equal-distance draws are explicit design
-conventions used to complete the classroom discussion.
+**Undo turn** restores the position before the last human action, including any
+computer replies. In local play it undoes one action. **Play again** resets the
+same board and settings; **Start match** creates a new random layout.
+
+The computer uses a time-bounded heuristic search and is not guaranteed to play
+optimally. There are no hidden hands, freezing, bans, hints or betting.
