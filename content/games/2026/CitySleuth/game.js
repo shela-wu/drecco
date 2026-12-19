@@ -40,12 +40,13 @@
   const taipeiEntry = URBAN_AREAS_DATA.find((u) => u.country === "Taiwan");
   if (taipeiEntry) CAPITAL_BY_COUNTRY["Taiwan"] = taipeiEntry;
 
-  const DIFF_LIMITS = {
-    easiest: 10,
-    easy: 25,
-    medium: 50,
-    hard: 100,
-    extreme: 999,
+  const DIFF_CONFIG = {
+    easiest: { sample: 10, fromTop: 25 },
+    easy: { sample: 25, fromTop: 50 },
+    medium: { sample: 50, fromTop: 100 },
+    hard: { sample: 100, fromTop: 999 },
+    hardest: { sample: 999, fromTop: 999 },
+    extreme: { sample: 999, fromTop: 999 },
   };
 
   const ZOOM_STEPS = [
@@ -92,9 +93,27 @@
 
     // Geography & History (3)
     { id: "climate", cat: "geo", icon: "☀️", title: "Climate of City", sub: "Climate zone, highs/lows & rainfall", repeatable: false },
-    { id: "plug", cat: "geo", icon: "🔌", title: "Electrical Plug & Voltage", sub: "Plug socket types and voltage/frequency", repeatable: false },
+    { id: "plug", cat: "geo", icon: "🔌", title: "Electrical Plug & Voltage (5s)", sub: "Plug socket types (5s photo) and voltage/frequency", repeatable: false },
     { id: "founded", cat: "geo", icon: "📜", title: "Dates Country & City Formed", sub: "Founding dates for both the country and the city", repeatable: false },
   ];
+
+  const PLUG_IMAGES = {
+    A: "assets/plugs/type-a.jpg",
+    B: "assets/plugs/type-b.jpg",
+    C: "assets/plugs/type-c.jpg",
+    D: "assets/plugs/type-d.jpg",
+    E: "assets/plugs/type-e.jpg",
+    F: "assets/plugs/type-f.jpg",
+    G: "assets/plugs/type-g.jpg",
+    H: "assets/plugs/type-h.jpg",
+    I: "assets/plugs/type-i.jpg",
+    J: "assets/plugs/type-j.jpg",
+    K: "assets/plugs/type-k.jpg",
+    L: "assets/plugs/type-l.jpg",
+    M: "assets/plugs/type-m.jpg",
+    N: "assets/plugs/type-n.jpg",
+    O: "assets/plugs/type-o.jpg",
+  };
 
   const state = {
     mode: "capitals", // "capitals" | "urban"
@@ -170,6 +189,7 @@
     flashBar: document.getElementById("flash-bar"),
     startOverlay: document.getElementById("start-overlay"),
     startSettingsSummary: document.getElementById("start-settings-summary"),
+    startPopupTip: document.getElementById("start-popup-tip"),
     winOverlay: document.getElementById("win-overlay"),
     winTitle: document.getElementById("win-title"),
     winCity: document.getElementById("win-city"),
@@ -544,8 +564,20 @@
 
   function getActivePool() {
     const source = state.mode === "capitals" ? CAPITALS_DATA : URBAN_AREAS_DATA;
-    const limit = DIFF_LIMITS[state.difficulty] || 25;
-    return source.slice(0, Math.min(limit, source.length));
+    const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.easiest;
+    const candidates = source.slice(0, Math.min(cfg.fromTop, source.length));
+    const count = Math.min(cfg.sample, candidates.length);
+    if (count >= candidates.length) {
+      return candidates.slice();
+    }
+    const shuffled = candidates.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = tmp;
+    }
+    return shuffled.slice(0, count);
   }
 
   function closestBorderPoint(lat, lng, geom, fallbackLat, fallbackLng) {
@@ -1059,11 +1091,12 @@
     if (!dom.startSettingsSummary) return;
     const modeLabel = state.mode === "capitals" ? "Capitals" : "Urban Areas";
     const diffNames = {
-      easiest: "Easiest (Top 10)",
-      easy: "Easy (Top 25)",
-      medium: "Medium (Top 50)",
-      hard: "Hard (Top 100)",
-      extreme: state.mode === "capitals" ? "Extreme (All 195)" : "Extreme (Top 200)",
+      easiest: "Easiest (10 of Top 25)",
+      easy: "Easy (25 of Top 50)",
+      medium: "Medium (50 of Top 100)",
+      hard: "Hard (Random 100)",
+      hardest: state.mode === "capitals" ? "Hardest (All 195)" : "Hardest (All 200)",
+      extreme: state.mode === "capitals" ? "Hardest (All 195)" : "Hardest (All 200)",
     };
     const timingLabel = state.guessOrder === "after" ? "Guess After Hint" : "Guess Before Hint";
     const guessLabel = state.maxGuesses === 0 ? "Unlimited Guesses" : `Max ${state.maxGuesses} Guess${state.maxGuesses === 1 ? "" : "es"}`;
@@ -1090,7 +1123,7 @@
     state.search = "";
     dom.searchInput.value = "";
     dom.optExtreme.textContent =
-      state.mode === "capitals" ? "Extreme (All 195)" : "Extreme (Top 200)";
+      state.mode === "capitals" ? "Hardest (All 195)" : "Hardest (All 200)";
     syncCustomSelectLabel(dom.modeSelect, state.mode);
     syncCustomSelectLabel(dom.diffSelect, state.difficulty);
     syncCustomSelectLabel(dom.maxGuessesSelect, state.maxGuesses === 0 ? "unlimited" : String(state.maxGuesses));
@@ -1113,7 +1146,7 @@
     dom.startOverlay.classList.add("hidden");
     state.pool = getActivePool();
     dom.optExtreme.textContent =
-      state.mode === "capitals" ? "Extreme (All 195)" : "Extreme (Top 200)";
+      state.mode === "capitals" ? "Hardest (All 195)" : "Hardest (All 200)";
     syncCustomSelectLabel(dom.modeSelect, state.mode);
     syncCustomSelectLabel(dom.diffSelect, state.difficulty);
     syncCustomSelectLabel(dom.maxGuessesSelect, state.maxGuesses === 0 ? "unlimited" : String(state.maxGuesses));
@@ -1808,9 +1841,28 @@
         }
         break;
       }
-      case "plug":
-        valueText = m.plug;
+      case "plug": {
+        const plugStr = m.plug || "";
+        const typePart = plugStr.split("·")[0] || plugStr;
+        const types = Array.from(new Set((typePart.match(/\b[A-O]\b/g) || []).filter((k) => PLUG_IMAGES[k])));
+        if (types.length > 0) {
+          showedFlash = true;
+          const shown = types.slice(0, 4);
+          const colsCls = shown.length === 1 ? "cols-1" : shown.length === 2 ? "cols-2" : shown.length === 3 ? "cols-3" : "cols-4";
+          const cardsHtml = shown
+            .map(
+              (lt) =>
+                `<div class="plug-flash-card"><div class="dual-flash-badge">🔌 Type ${escapeHtml(lt)}</div><img class="plug-flash-photo" src="${escapeHtml(PLUG_IMAGES[lt])}" alt="Type ${escapeHtml(lt)} electrical plug"></div>`
+            )
+            .join("");
+          const html = `<div class="plug-flash-wrap"><div class="plug-flash-grid ${colsCls}">${cardsHtml}</div><div class="wildlife-caption">${escapeHtml(plugStr)}</div></div>`;
+          triggerVisualFlash("🔌 Electrical Plug & Voltage (5s Flash)", html);
+          valueText = `${plugStr} (flashed plug photo${shown.length > 1 ? "s" : ""} for 5s).`;
+        } else {
+          valueText = plugStr;
+        }
         break;
+      }
       case "water": {
         const w = t.waters[count];
         const wName = translateAndRedactPlace(w.name, t);
@@ -2084,7 +2136,7 @@
     if (state.phase === "SETUP") {
       dom.turnBanner.classList.add("player-a");
       dom.turnBadge.textContent = "SETUP";
-      dom.turnInstruction.textContent = "Select settings below, then click the center panel to start";
+      dom.turnInstruction.textContent = "Select settings above, then click the center panel to start";
     } else if (state.phase === "GAME_OVER") {
       dom.turnBanner.classList.add("game-over");
       dom.turnBadge.textContent = state.winner === "DRAW" ? "DRAW" : `${playerName(state.winner || p).toUpperCase()} WINS`;
@@ -2093,21 +2145,21 @@
       dom.turnBanner.classList.add(p === "A" ? "player-a" : "player-b");
       dom.turnBadge.textContent = pn.toUpperCase();
       if (isPlayerOutOfGuesses(p)) {
-        dom.turnInstruction.textContent = "Out of guesses this round — pick a hint to pass turn";
+        dom.turnInstruction.textContent = "Out of guesses this round — pick a hint on the right to pass turn";
       } else if (!state.hintPickedThisTurn) {
-        dom.turnInstruction.textContent = "Pick a hint on the right first, then optionally guess";
+        dom.turnInstruction.textContent = "Pick a hint on the right first, then optionally guess on the left";
       } else {
         const gTxt = state.maxGuesses === 0 ? "optional guess" : `${guessesLeftFor(p)} left in round`;
-        dom.turnInstruction.textContent = `Guess on the left (${gTxt}), or End Turn`;
+        dom.turnInstruction.textContent = `Guess a city on the left (${gTxt}), or End Turn`;
       }
     } else {
       dom.turnBanner.classList.add(p === "A" ? "player-a" : "player-b");
       dom.turnBadge.textContent = pn.toUpperCase();
       if (isPlayerOutOfGuesses(p)) {
-        dom.turnInstruction.textContent = "Out of guesses this round — pick a hint to end turn";
+        dom.turnInstruction.textContent = "Out of guesses this round — pick a hint on the right to end turn";
       } else if (canGuessNow()) {
         const gTxt = state.maxGuesses === 0 ? "optional" : `${guessesLeftFor(p)}/${state.maxGuesses} left`;
-        dom.turnInstruction.textContent = `Guess a city (${gTxt}), or pick a hint to end turn`;
+        dom.turnInstruction.textContent = `Guess a city on the left (${gTxt}), then pick a hint on the right to end turn`;
       } else {
         dom.turnInstruction.textContent = "Pick a hint on the right to end your turn";
       }
@@ -2426,7 +2478,7 @@
     applyChange();
     if (state.phase === "SETUP") {
       dom.optExtreme.textContent =
-        state.mode === "capitals" ? "Extreme (All 195)" : "Extreme (Top 200)";
+        state.mode === "capitals" ? "Hardest (All 195)" : "Hardest (All 200)";
       syncCustomSelectLabel(dom.diffSelect, state.difficulty);
       state.pool = getActivePool();
       updateStartSummary();
@@ -2596,6 +2648,7 @@
       difficulty: state.difficulty,
       guessOrder: state.guessOrder,
       maxGuesses: state.maxGuesses,
+      poolIds: state.pool.map((x) => x.id),
       targetId: state.target ? state.target.id : null,
       lastTargetId: state.lastTargetId,
       currentPlayer: state.currentPlayer,
@@ -2625,7 +2678,7 @@
       applyingRemoteState = true;
       try {
         state.mode = snap.mode || "capitals";
-        state.difficulty = snap.difficulty || "easiest";
+        state.difficulty = snap.difficulty === "extreme" ? "hardest" : (snap.difficulty || "easiest");
         state.guessOrder = snap.guessOrder === "after" ? "after" : "before";
         state.maxGuesses = typeof snap.maxGuesses === "number" ? snap.maxGuesses : 0;
         state.scores = snap.scores ? { A: snap.scores.A || 0, B: snap.scores.B || 0 } : { A: 0, B: 0 };
@@ -2645,8 +2698,15 @@
     const prevMode = state.mode;
     const prevDiff = state.difficulty;
     state.mode = snap.mode || "capitals";
-    state.difficulty = snap.difficulty || "easiest";
-    const pool = getActivePool();
+    state.difficulty = snap.difficulty === "extreme" ? "hardest" : (snap.difficulty || "easiest");
+    const source = state.mode === "capitals" ? CAPITALS_DATA : URBAN_AREAS_DATA;
+    let pool = null;
+    if (Array.isArray(snap.poolIds) && snap.poolIds.length > 0) {
+      const byId = new Map(source.map((x) => [x.id, x]));
+      const restored = snap.poolIds.map((id) => byId.get(id)).filter(Boolean);
+      if (restored.length > 0) pool = restored;
+    }
+    if (!pool) pool = getActivePool();
     const chosen = pool.find((x) => x.id === snap.targetId);
     if (!chosen) {
       state.mode = prevMode;
@@ -2660,7 +2720,7 @@
       dom.startOverlay.classList.add("hidden");
       state.pool = pool;
       dom.optExtreme.textContent =
-        state.mode === "capitals" ? "Extreme (All 195)" : "Extreme (Top 200)";
+        state.mode === "capitals" ? "Hardest (All 195)" : "Hardest (All 200)";
       syncCustomSelectLabel(dom.modeSelect, state.mode);
       syncCustomSelectLabel(dom.diffSelect, state.difficulty);
       state.guessOrder = snap.guessOrder === "after" ? "after" : "before";
@@ -2862,6 +2922,10 @@
   }
 
   initMap();
+
+  if (dom.startPopupTip) {
+    dom.startPopupTip.classList.toggle("hidden", !IS_IFRAME);
+  }
 
   if (!IS_IFRAME) {
     // Popup / standalone window: take over existing live game state if available!

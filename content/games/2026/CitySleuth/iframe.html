@@ -19,12 +19,6 @@
         </div>
       </div>
 
-      <div id="turn-banner" class="turn-banner player-a">
-        <span id="turn-badge" class="turn-badge">PLAYER A</span>
-        <span id="turn-instruction" class="turn-instruction">Guess a city (optional), or pick a hint to end turn</span>
-        <button id="btn-end-turn" class="end-turn-btn hidden" type="button" title="Finish guessing and pass turn">End Turn ⏭</button>
-      </div>
-
       <div class="topbar-controls">
         <div class="scoreboard" aria-label="Session Score">
           <button id="pill-score-a" type="button" class="score-pill score-a" title="Click to rename Player 1"><span id="name-a">Player A</span>: <strong id="score-a">0</strong><span id="guesses-a" class="guess-pip"></span></button>
@@ -57,15 +51,15 @@
         <span class="settings-label">Difficulty</span>
         <div id="diff-select" class="custom-select" data-value="easiest">
           <button type="button" class="hdr-select custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" title="Difficulty">
-            <span class="custom-select-label">Easiest (Top 10)</span>
+            <span class="custom-select-label">Easiest (10 of Top 25)</span>
             <span class="custom-select-caret" aria-hidden="true">▾</span>
           </button>
           <div class="custom-select-menu hidden" role="listbox" aria-label="Difficulty">
-            <button type="button" class="custom-select-opt selected" role="option" data-value="easiest">Easiest (Top 10)</button>
-            <button type="button" class="custom-select-opt" role="option" data-value="easy">Easy (Top 25)</button>
-            <button type="button" class="custom-select-opt" role="option" data-value="medium">Medium (Top 50)</button>
-            <button type="button" class="custom-select-opt" role="option" data-value="hard">Hard (Top 100)</button>
-            <button type="button" class="custom-select-opt" role="option" data-value="extreme" id="opt-extreme">Extreme (All 195)</button>
+            <button type="button" class="custom-select-opt selected" role="option" data-value="easiest">Easiest (10 of Top 25)</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="easy">Easy (25 of Top 50)</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="medium">Medium (50 of Top 100)</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="hard">Hard (Random 100)</button>
+            <button type="button" class="custom-select-opt" role="option" data-value="hardest" id="opt-extreme">Hardest (All 195)</button>
           </div>
         </div>
       </div>
@@ -94,6 +88,15 @@
             <button type="button" class="custom-select-opt selected" role="option" data-value="unlimited">Unlimited</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Dedicated Prominent Turn & Instructions Bar -->
+    <div id="turn-bar">
+      <div id="turn-banner" class="turn-banner player-a">
+        <span id="turn-badge" class="turn-badge">PLAYER A</span>
+        <span id="turn-instruction" class="turn-instruction">Guess a city on the left (optional), then pick a hint on the right to end turn</span>
+        <button id="btn-end-turn" class="end-turn-btn hidden" type="button" title="Finish guessing and pass turn">End Turn ⏭</button>
       </div>
     </div>
 
@@ -158,8 +161,12 @@
               <div class="start-icon" aria-hidden="true">🛰️</div>
               <h2>City Sleuth</h2>
               <p class="start-prompt">Select settings then click here when ready</p>
-              <div id="start-settings-summary" class="start-summary">Capitals · Easiest (Top 10) · Guess Before Hint · Unlimited Guesses</div>
+              <div id="start-settings-summary" class="start-summary">Capitals · Easiest (10 of Top 25) · Guess Before Hint · Unlimited Guesses</div>
               <span class="start-cta">▶ Start Game</span>
+              <div id="start-popup-tip" class="start-popup-tip">
+                <div class="start-popup-tip-text">For a bigger and better experience, click <strong>"Open Game in Popup Window"</strong></div>
+                <div class="start-popup-arrows" aria-hidden="true">⬇ &nbsp; ⬇ &nbsp; ⬇</div>
+              </div>
             </div>
           </div>
 
@@ -222,12 +229,17 @@
         <div class="modal-body">
           <p>A secret world city is shown in the center as an <strong>unlabeled satellite map</strong>. Two players alternate turns trying to deduce the city first!</p>
           <ol>
-            <li><strong>Optional Guess:</strong> Before picking a hint (or after, depending on settings), you may click one <code>(City, Country)</code> on the left list to guess. If you're right, you win immediately! Wrong guesses are <strong>crossed off</strong> so they cannot be picked again and grant a <strong>free Max Zoom-Out increase</strong>.</li>
-            <li><strong>Pick a Hint (Ends Your Turn):</strong> Whenever you're ready—whether you guessed wrong or didn't guess—click any hint on the right. The clue is revealed to both players and your turn ends.</li>
-            <li><strong>Next Player's Turn:</strong> Play passes to the other player, who gets an optional guess and then picks the next hint!</li>
+            <li><strong>Guessing (Optional):</strong> Click one <code>(City, Country)</code> on the left list to guess. A correct guess wins immediately! Wrong guesses are <strong>crossed off</strong> so they cannot be picked again and automatically grant a <strong>free Max Zoom-Out increase</strong>.</li>
+            <li><strong>Picking a Hint:</strong> Click any hint on the right to reveal it publicly to both players (text and visual clues pop up over the map for 5 seconds before moving to Disclosed Clues).</li>
+            <li><strong>Ending Your Turn (Depends on Guess Timing):</strong>
+              <ul>
+                <li><strong>Before Hint (default):</strong> Optionally guess on the left first, then <strong>picking a hint immediately ends your turn</strong> and passes play.</li>
+                <li><strong>After Hint:</strong> <strong>Pick a hint on the right first</strong>, then either guess on the left or click <strong>End Turn</strong> to pass play (if you're out of guesses, picking a hint passes play immediately).</li>
+              </ul>
+            </li>
           </ol>
-          <p class="modal-tip"><strong>Strategy tip:</strong> Because your opponent gets the very next guess after your hint, choose clues carefully—give away too much and they'll win right away!</p>
-          <p class="modal-modes"><strong>Modes:</strong> Capital Cities (up to all 195 countries) or Top Urban Areas (up to Top 200). <strong>Difficulties:</strong> Easiest (Top 10), Easy (Top 25), Medium (Top 50), Hard (Top 100), Extreme (All 195 / Top 200).</p>
+          <p class="modal-tip"><strong>Strategy tip:</strong> In <em>Before Hint</em> mode, your opponent gets the very next guess after your hint—give away too much and they'll win right away! In <em>After Hint</em> mode, you get the first crack at guessing from your own hint, while still weighing what you reveal if you miss.</p>
+          <p class="modal-modes"><strong>Modes:</strong> Capitals (up to 195) or Urban Areas (up to 200). <strong>Difficulties:</strong> Easiest (10 of Top 25), Easy (25 of Top 50), Medium (50 of Top 100), Hard (Random 100), Hardest (All 195 / All 200). <strong>Max Guesses:</strong> Unlimited or 1–3 per player per round (both out = draw).</p>
         </div>
         <div class="modal-foot">
           <button id="btn-rules-ok" class="win-btn win-btn-primary" type="button">Got It — Back to Game</button>
