@@ -154,6 +154,53 @@
     return { x, y, vx, vy, path, hits, lost, lostAt };
   }
 
+  // Farthest point from the star of the orbit through (x, y) at velocity (vx, vy),
+  // counting only the star. Infinity if the probe is at or above escape speed.
+  function apoapsis(x, y, vx, vy) {
+    const r = Math.hypot(x, y);
+    const e = (vx * vx + vy * vy) / 2 - C.GM_STAR / r;
+    if (e >= 0) return Infinity;
+    const a = -C.GM_STAR / (2 * e);
+    const h = x * vy - y * vx;
+    return a * (1 + Math.sqrt(Math.max(0, 1 + 2 * e * h * h / (C.GM_STAR * C.GM_STAR))));
+  }
+
+  // A probe has escaped when nothing can bring it back, so it is lost now
+  // instead of drifting off the board a few moves later. Two checks, both must
+  // say it is gone:
+  // 1. It is outside the planets' orbits, heading away from the star, and no
+  //    way of firing the rockets it has left (all at once, in any direction)
+  //    puts it on an orbit around the star that turns back before the corners
+  //    of the board.
+  // 2. The planets still pull a little out there, so fly it for real: coasting,
+  //    and firing one rocket now in each whole-degree direction and then straight
+  //    back against its motion every move. Every one of these leaves the board
+  //    (or crashes) within SAVE moves.
+  const CLEAR = Math.max(...C.PLANETS.map(p => p[0])) + 15;
+  const FAR = C.SIZE * Math.SQRT2, SAVE = 10;
+  function escaped(p, t) {
+    if (Math.hypot(p.x, p.y) < CLEAR || p.x * p.vx + p.y * p.vy <= 0) return false;
+    if (apoapsis(p.x, p.y, p.vx, p.vy) < FAR) return false;
+    for (let m = 1; m <= p.rockets; m++) {
+      for (let k = 0; k < 360; k++) {
+        const a = k * Math.PI / 180, dv = m * C.KICK;
+        if (apoapsis(p.x, p.y, p.vx + dv * Math.cos(a), p.vy + dv * Math.sin(a)) < FAR) return false;
+      }
+    }
+    const first = [null];
+    if (p.rockets > 0) for (let k = 0; k < 360; k++) first.push(k * Math.PI / 180);
+    for (const a of first) {
+      let q = burn(p, a);
+      for (let k = 0; ; k++) {
+        const f = fly(q, t + k * C.MOVE_T, []);
+        if (f.lost) break;
+        if (k === SAVE - 1) return false;
+        q = burn({ ...q, x: f.x, y: f.y, vx: f.vx, vy: f.vy }, Math.atan2(-f.vy, -f.vx));
+      }
+    }
+    return true;
+  }
+
   function burn(p, angle) {
     if (angle == null || p.rockets <= 0) return { ...p };
     return { ...p, vx: p.vx + C.KICK * Math.cos(angle), vy: p.vy + C.KICK * Math.sin(angle), rockets: p.rockets - 1 };
@@ -186,6 +233,7 @@
       const p = g.probes[i];
       Object.assign(p, { x: r.f.x, y: r.f.y, vx: r.f.vx, vy: r.f.vy, rockets: r.q.rockets });
       p.score += scored[i].reduce((s, k) => s + g.targets[k].value, 0);
+      if (!r.f.lost && escaped(p, t + C.MOVE_T)) r.f.lost = 'escape';
       if (r.f.lost) { p.alive = false; p.lost = r.f.lost; }
     });
     const before = g.targets;
@@ -287,7 +335,7 @@
     return best.action;
   }
 
-  const api = { C, planetsAt, newGame, mission, value, play, fly, burn, bot, omega };
+  const api = { C, planetsAt, newGame, mission, value, play, fly, burn, bot, omega, escaped };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Slingshot = api;
 })(typeof window !== 'undefined' ? window : this);

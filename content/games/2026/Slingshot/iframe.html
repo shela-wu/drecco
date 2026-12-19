@@ -98,7 +98,8 @@
     </div>
     <div class="mono" id="log"></div>
     <div class="help">
-      <p>Click the board to aim a rocket from your probe. Solid line: this move. Dotted: the next two if you then coast. Dotted grey circles: where the planets will be.</p>
+      <p>Click the board to aim a rocket. The arrow shows which way it pushes your probe; the flame is its exhaust. Solid line: this move. Dotted: the next two if you then coast. Dotted circles: where the planets will be.</p>
+      <p>An X on your path means that move loses the probe: it crashes, leaves the board, or is flying away too fast for its rockets to bring it back.</p>
       <p>Green rings are targets, marked with their points: smaller and farther from the starting orbit is worth more. Enter locks in, C coasts.</p>
     </div>
   </div>
@@ -202,7 +203,7 @@ function writeLog(e) {
     let s = NAMES[i] + (e.fired[i] ? ' fired' : ' coasted');
     const pts = e.scored[i].reduce((a, tg) => a + tg.value, 0);
     if (pts) s += ', scored ' + pts + (pts === 1 ? ' point' : ' points');
-    if (e.lost[i]) s += ', lost (' + { star: 'hit the star', planet: 'hit a planet', edge: 'left the board' }[e.lost[i]] + ')';
+    if (e.lost[i]) s += ', lost (' + { star: 'hit the star', planet: 'hit a planet', edge: 'left the board', escape: 'too fast to bring back' }[e.lost[i]] + ')';
     parts.push(s);
   });
   $('log').textContent = ('Move ' + e.move + ': ' + parts.join('; ') + '\n') + $('log').textContent;
@@ -230,6 +231,7 @@ function update() {
     const p = g.probes[turn];
     const other = mode === 'two' && locked[1 - turn] ? NAMES[1 - turn] + ' is locked in. ' : '';
     msg = other + NAMES[turn] + ', your move. ' + (p.rockets ? (aim[turn] == null ? 'Coasting. Click the board to aim a rocket.' : 'Rocket aimed. Lock in, or click again to re-aim.') : 'No rockets left, so you coast.');
+    if (flyingOff(p, aim[turn])) msg += ' This move sends the probe off for good.';
     if (g.players === 1 && par != null) msg += ' Computer\'s score on this mission: ' + par + '.';
   }
   $('status').textContent = msg;
@@ -237,6 +239,14 @@ function update() {
   $('coast').disabled = turn < 0 || aim[turn] == null;
   $('lock').disabled = turn < 0;
   draw();
+}
+
+// Where this move ends, if it leaves the probe flying away too fast to bring back.
+function flyingOff(p, angle) {
+  const t = g.move * C.MOVE_T, q = S.burn(p, angle), f = S.fly(q, t, []);
+  if (f.lost) return null;
+  const end = { ...q, x: f.x, y: f.y, vx: f.vx, vy: f.vy };
+  return S.escaped(end, t + C.MOVE_T) ? end : null;
 }
 
 function line(pts, color, width, dash, from = 0, to = pts.length) {
@@ -284,17 +294,13 @@ function draw(f) {
     cx.fillText(String(tg.value), lx, ly + 0.5 * d);
   });
 
-  // star
-  const [sx, sy] = toScreen(0, 0);
-  const grad = cx.createRadialGradient(sx, sy, 0, sx, sy, C.STAR_R * 2.2 * k);
-  grad.addColorStop(0, 'rgba(255,230,160,1)'); grad.addColorStop(0.45, 'rgba(255,190,80,0.9)'); grad.addColorStop(1, 'rgba(255,170,60,0)');
-  cx.fillStyle = grad; cx.beginPath(); cx.arc(sx, sy, C.STAR_R * 2.2 * k, 0, 2 * Math.PI); cx.fill();
+  drawStar();
 
   // planets now, and where they will be at the end of this move
-  S.planetsAt(time).forEach(p => circle(p.x, p.y, p.size, '#8a9bb0', null));
+  S.planetsAt(time).forEach((p, i) => drawPlanet(p, LOOKS[i]));
   if (!animating && !g.over) {
     cx.save(); cx.setLineDash([2 * d, 2 * d]);
-    S.planetsAt(t + C.MOVE_T).forEach(p => circle(p.x, p.y, p.size, null, 'rgba(138,155,176,0.8)', d));
+    S.planetsAt(t + C.MOVE_T).forEach((p, i) => circle(p.x, p.y, p.size, null, LOOKS[i].ghost, d));
     cx.restore();
   }
 
@@ -306,8 +312,10 @@ function draw(f) {
       if (!p) return;
       const n = Math.min(step, p.length - 1);
       line(p, COLORS[i], 2 * d, null, 0, n + 1);
-      circle(p[n][0], p[n][1], 2.2, COLORS[i]);
-      if (anim.entry.fired[i] && step < 12) circle(p[0][0], p[0][1], 4 + step * 0.6, null, COLORS[i], d);
+      // the burn happens at the start of the move: the flame trails the probe and dies away
+      const burnt = step / (0.3 * C.STEPS);
+      if (anim.entry.fired[i] && burnt < 1) flame(p[n][0], p[n][1], anim.entry.actions[i], COLORS[i], 1 - burnt);
+      circle(p[n][0], p[n][1], 2.2, COLORS[i], '#ffffff', d);
       if (n === p.length - 1 && anim.entry.lost[i]) cross(p[n][0], p[n][1], COLORS[i]);
     });
     return;
@@ -328,19 +336,19 @@ function draw(f) {
       const fl = S.fly(q, t, g.targets, 3);
       const end = Math.min(fl.path.length, C.STEPS + 1);
       line(fl.path, COLORS[i], 2 * d, null, 0, end);
-      line(fl.path, COLORS[i] + 'aa', 1.3 * d, [1.5 * d, 4 * d], end - 1, fl.path.length);
-      const last = fl.path[fl.path.length - 1];
-      if (fl.lost) cross(last[0], last[1], COLORS[i]);
+      // flying away too fast to come back is marked where this move ends
+      const gone = flyingOff(p, aim[i]);
+      if (gone) cross(gone.x, gone.y, COLORS[i]);
+      else {
+        line(fl.path, COLORS[i] + 'aa', 1.3 * d, [1.5 * d, 4 * d], end - 1, fl.path.length);
+        const last = fl.path[fl.path.length - 1];
+        if (fl.lost) cross(last[0], last[1], COLORS[i]);
+      }
       fl.hits.forEach((h, k2) => {
         const tg = g.targets[k2];
         if (h >= 0 && h <= C.STEPS && (fl.lostAt < 0 || h < fl.lostAt)) circle(tg.x, tg.y, tg.r + 1.5, null, COLORS[i], 2 * d);
       });
-      if (aim[i] != null) {
-        const [ax, ay] = toScreen(p.x, p.y);
-        const L = 14 * k;
-        cx.save(); cx.strokeStyle = COLORS[i]; cx.lineWidth = 2 * d;
-        cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(ax + L * Math.cos(aim[i]), ay + L * Math.sin(aim[i])); cx.stroke(); cx.restore();
-      }
+      if (aim[i] != null) { flame(p.x, p.y, aim[i], COLORS[i], 1); arrow(p.x, p.y, aim[i], COLORS[i]); }
     });
   }
   // probes
@@ -348,6 +356,80 @@ function draw(f) {
     if (p.alive) circle(p.x, p.y, 2.2, COLORS[i], '#ffffff', d);
     else cross(p.x, p.y, COLORS[i]);
   });
+}
+
+// The two inner planets are small and rocky, the two outer ones gas giants.
+// Muted colours that stay clear of the amber and cyan probes and the green
+// targets, and no rings, which would look like targets.
+const ROCK = { light: '#ecd2c8', base: '#a9847a', dark: '#2a1f1f', ghost: 'rgba(200,160,150,0.8)' };
+const GAS = { light: '#e2dbff', base: '#958ad0', dark: '#211d38', ghost: 'rgba(170,160,230,0.8)', bands: true };
+const LOOKS = C.PLANETS.map(p => p[0] < 50 ? ROCK : GAS);
+
+// A planet lit from the star: bright on the side facing it, dark on the far side.
+function drawPlanet(p, look) {
+  const [sx, sy] = toScreen(p.x, p.y), R = p.size * px();
+  const dist = Math.hypot(p.x, p.y) || 1, ux = -p.x / dist, uy = -p.y / dist;
+  cx.save();
+  cx.beginPath(); cx.arc(sx, sy, R, 0, 2 * Math.PI); cx.clip();
+  const body = cx.createRadialGradient(sx + ux * R * 0.5, sy + uy * R * 0.5, R * 0.1, sx, sy, R * 1.1);
+  body.addColorStop(0, look.light); body.addColorStop(0.55, look.base); body.addColorStop(1, look.dark);
+  cx.fillStyle = body; cx.fillRect(sx - R, sy - R, 2 * R, 2 * R);
+  if (look.bands) {
+    cx.fillStyle = 'rgba(40,30,90,0.28)';
+    [[-0.45, 0.16], [-0.05, 0.12], [0.38, 0.2]].forEach(([o, h]) => cx.fillRect(sx - R, sy + (o - h / 2) * R, 2 * R, h * R));
+  }
+  const night = cx.createLinearGradient(sx + ux * R, sy + uy * R, sx - ux * R, sy - uy * R);
+  night.addColorStop(0, 'rgba(0,0,0,0)'); night.addColorStop(0.5, 'rgba(0,0,0,0.05)'); night.addColorStop(1, 'rgba(0,0,0,0.6)');
+  cx.fillStyle = night; cx.fillRect(sx - R, sy - R, 2 * R, 2 * R);
+  cx.restore();
+}
+
+// The star: a glow, and a solid core as big as the part that destroys a probe.
+function drawStar() {
+  const [sx, sy] = toScreen(0, 0), R = C.STAR_R * px();
+  const glow = cx.createRadialGradient(sx, sy, R * 0.8, sx, sy, R * 3);
+  glow.addColorStop(0, 'rgba(255,220,130,0.45)'); glow.addColorStop(1, 'rgba(255,200,100,0)');
+  cx.fillStyle = glow; cx.beginPath(); cx.arc(sx, sy, R * 3, 0, 2 * Math.PI); cx.fill();
+  const core = cx.createRadialGradient(sx, sy, 0, sx, sy, R);
+  core.addColorStop(0, '#fffdf2'); core.addColorStop(0.6, '#ffe9a8'); core.addColorStop(1, '#ffc85a');
+  cx.fillStyle = core; cx.beginPath(); cx.arc(sx, sy, R, 0, 2 * Math.PI); cx.fill();
+}
+
+// The way a rocket pushes the probe: an arrow ahead of it, in board units.
+function arrow(x, y, angle, color) {
+  const [sx, sy] = toScreen(x, y), k = px();
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const from = 3.6 * k, tip = 17 * k, head = 5 * k, half = 3 * k;
+  cx.save();
+  cx.strokeStyle = color; cx.fillStyle = color; cx.lineWidth = 2.2 * lw(); cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(sx + c * from, sy + s * from); cx.lineTo(sx + c * (tip - head), sy + s * (tip - head)); cx.stroke();
+  cx.beginPath();
+  cx.moveTo(sx + c * tip, sy + s * tip);
+  cx.lineTo(sx + c * (tip - head) - s * half, sy + s * (tip - head) + c * half);
+  cx.lineTo(sx + c * (tip - head) + s * half, sy + s * (tip - head) - c * half);
+  cx.closePath(); cx.fill();
+  cx.restore();
+}
+
+// Rocket exhaust: a flame out of the back of the probe, opposite to the push.
+// size runs from 1 (full burn) down to 0.
+function flame(x, y, angle, color, size) {
+  const [sx, sy] = toScreen(x, y), k = px();
+  const bx = -Math.cos(angle), by = -Math.sin(angle);   // the way the exhaust goes
+  const len = (4 + 8 * size) * k, w = (1.4 + 1.2 * size) * k, base = 1.8 * k;
+  const ex = sx + bx * base, ey = sy + by * base;
+  const tx = sx + bx * (base + len), ty = sy + by * (base + len);
+  cx.save();
+  cx.globalAlpha = Math.min(1, 0.25 + size);
+  const g2 = cx.createLinearGradient(ex, ey, tx, ty);
+  g2.addColorStop(0, '#ffffff'); g2.addColorStop(0.3, color); g2.addColorStop(1, color + '00');
+  cx.fillStyle = g2;
+  cx.beginPath();
+  cx.moveTo(ex - by * w, ey + bx * w);
+  cx.quadraticCurveTo(ex + bx * len * 0.45 - by * w * 1.3, ey + by * len * 0.45 + bx * w * 1.3, tx, ty);
+  cx.quadraticCurveTo(ex + bx * len * 0.45 + by * w * 1.3, ey + by * len * 0.45 - bx * w * 1.3, ex + by * w, ey - bx * w);
+  cx.closePath(); cx.fill();
+  cx.restore();
 }
 
 function cross(x, y, color) {
