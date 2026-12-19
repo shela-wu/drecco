@@ -29,17 +29,20 @@ does for a real spacecraft.
   starting place. Most points after 20 moves wins. The game ends early when the
   targets run out, when both probes are lost, or when the result can no longer
   change.
-- A probe that hits the star or a planet, or leaves the board, is lost. It
-  keeps the points it has.
+- A probe that hits the star or a planet, or leaves the board, is lost. So is
+  a probe heading out past the planets too fast for its remaining rockets to
+  bring it back: it is marked lost at the end of that move instead of drifting
+  off the board later. A lost probe keeps the points it has.
 
 # Controls
 
-Click the board to aim a rocket from your probe toward that spot, then press
-**Lock in** (or Enter). **Coast** (or C) clears the rocket. You do not need to
+Click the board to aim a rocket from your probe toward that spot: an arrow
+shows which way the rocket will push the probe, with its exhaust flame behind.
+Then press **Lock in** (or Enter). **Coast** (or C) clears the rocket. You do not need to
 work out flyby angles yourself: while you aim, the board draws where your
 probe will go this move (solid line) and over the next two moves if it then
-coasts (dotted line), with dotted grey circles where the planets will be at
-the end of the move. The other probe's coasting path is shown too; whether it
+coasts (dotted line), with dotted circles where the planets will be at the end
+of the move. An X on the path means that move loses the probe. The other probe's coasting path is shown too; whether it
 fires is not.
 
 Play alone, against the computer, or two players on one screen: the first
